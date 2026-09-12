@@ -1,0 +1,129 @@
+name: Build Android APK (Murni)
+
+on:
+  push:
+    branches:
+      - main
+      - master
+    tags:
+      - 'v*'
+  pull_request:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+    inputs:
+      build_type:
+        description: 'Tipe Build APK'
+        required: true
+        default: 'debug'
+        type: choice
+        options:
+          - 'debug'
+          - 'release-unsigned'
+          - 'both'
+
+jobs:
+  build-apk:
+    name: 📱 Build Pure Android APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 📥 Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: 🟢 Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: 📦 Install Node Dependencies
+        run: |
+          npm install
+
+      - name: 🏗️ Build Web Application (Vite)
+        run: |
+          npm run build
+
+      - name: 🔄 Sync Capacitor Android Assets
+        run: |
+          npx cap sync android
+
+      - name: ☕ Setup Java Development Kit (JDK 21)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+          cache: 'gradle'
+
+      - name: 🤖 Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: 🐘 Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: 🔑 Grant Execute Permission to Gradlew
+        run: |
+          chmod +x ./android/gradlew
+
+      - name: 🔨 Build Debug APK Binary
+        if: "${{ github.event.inputs.build_type == 'debug' || github.event.inputs.build_type == 'both' || github.event.inputs.build_type == '' || github.event_name == 'push' || github.event_name == 'pull_request' }}"
+        run: |
+          cd android
+          ./gradlew assembleDebug --stacktrace
+          cd ..
+
+      - name: 🔨 Build Release APK (Unsigned)
+        if: "${{ github.event.inputs.build_type == 'release-unsigned' || github.event.inputs.build_type == 'both' || startsWith(github.ref, 'refs/tags/v') }}"
+        run: |
+          cd android
+          ./gradlew assembleRelease --stacktrace
+          cd ..
+
+      - name: 📂 Organize & Rename Output APKs
+        run: |
+          mkdir -p release-apk
+          
+          # Copy Debug APK if generated
+          if [ -f "android/app/build/outputs/apk/debug/app-debug.apk" ]; then
+            cp android/app/build/outputs/apk/debug/app-debug.apk release-apk/Buku-Saku-MDS-Rijalul-Ansor-Debug.apk
+            echo "✅ Debug APK found and copied."
+          fi
+
+          # Copy Release APK if generated
+          if [ -f "android/app/build/outputs/apk/release/app-release-unsigned.apk" ]; then
+            cp android/app/build/outputs/apk/release/app-release-unsigned.apk release-apk/Buku-Saku-MDS-Rijalul-Ansor-Release-Unsigned.apk
+            echo "✅ Release APK found and copied."
+          fi
+
+          # Generate SHA256 Checksums for integrity verification
+          cd release-apk
+          sha256sum *.apk > CHECKSUMS.txt || true
+          ls -la
+          cd ..
+
+      - name: 📤 Upload APK Binary Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Buku-Saku-MDS-Rijalul-Ansor-APK
+          path: release-apk/*
+          retention-days: 30
+
+      - name: 🚀 Create GitHub Release (On Tag)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release-apk/*
+          generate_release_notes: true
+          name: Release ${{ github.ref_name }}
+          body: |
+            ## 📱 Buku Saku MDS Rijalul Ansor - Android APK Binary
+            
+            Build APK binary murni yang dihasilkan otomatis melalui GitHub Actions.
+            
+            ### File APK yang tersedia:
+            - **Buku-Saku-MDS-Rijalul-Ansor-Debug.apk**: Siap langsung di-install di perangkat Android (tanpa perlu sign keystore).
+            - **Buku-Saku-MDS-Rijalul-Ansor-Release-Unsigned.apk**: Versi release unsigned untuk ditandatangani dengan keystore resmi.
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

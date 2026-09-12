@@ -1,0 +1,6 @@
+{
+  "name": "BUKU SAKU MDS RIJALUL ANSOR",
+  "description": "Hadlorot & Istighosah An-Nahdliyyah Idarah Syu'biyyah JATMAN Kota Bekasi - Buku Saku MDS Rijalul Ansor PAC GP Ansor Rawalumbu",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
