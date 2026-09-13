@@ -9,8 +9,8 @@
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
-    "cap:sync": "cap sync android",
-    "cap:build": "npm run build && cap sync android"
+    "cap:sync": "npx @capacitor/cli sync android",
+    "cap:build": "npm run build && npx @capacitor/cli sync android"
   },
   "dependencies": {
     "@capacitor/android": "^8.5.2",
