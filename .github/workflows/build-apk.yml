@@ -65,21 +65,31 @@ jobs:
           CAPACITOR_TELEMETRY: 0
           CI: 'true'
         run: |
-          # Jika folder android belum di-push ke git, inisialisasi platform android
+          # Jika folder android belum ada sama sekali, inisialisasi platform android
           if [ ! -d "android" ]; then
             echo "⚠️ Direktori android belum ada di repo, menjalankan npx cap add android..."
             npx --yes @capacitor/cli add android
           fi
           
+          # Jika direktori android ada tapi gradlew atau wrapper belum ada, pulihkan dari template Capacitor
+          if [ ! -f "android/gradlew" ] || [ ! -d "android/gradle/wrapper" ]; then
+            echo "⚠️ Memulihkan gradlew & build files dari template Capacitor..."
+            tar -zxvf node_modules/@capacitor/cli/assets/android-template.tar.gz -C android build.gradle settings.gradle variables.gradle gradlew gradlew.bat gradle || true
+          fi
+          
           # Sinkronisasi aset web dist ke native android
           npx --yes @capacitor/cli sync android
 
-      - name: 🐘 Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
-
       - name: 🔑 Grant Execute Permission to Gradlew
         run: |
+          if [ ! -f "./android/gradlew" ]; then
+            echo "⚠️ gradlew tidak ditemukan, mencoba generate ulang..."
+            tar -zxvf node_modules/@capacitor/cli/assets/android-template.tar.gz -C android build.gradle settings.gradle variables.gradle gradlew gradlew.bat gradle || true
+          fi
           chmod +x ./android/gradlew
+
+      - name: 🐘 Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
 
       - name: 🔨 Build Debug APK Binary
         if: "${{ github.event.inputs.build_type == 'debug' || github.event.inputs.build_type == 'both' || github.event.inputs.build_type == '' || github.event_name == 'push' || github.event_name == 'pull_request' }}"
