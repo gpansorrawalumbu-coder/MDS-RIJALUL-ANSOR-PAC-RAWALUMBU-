@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">MDS Rijalul Ansor</string>
+    <string name="title_activity_main">MDS Rijalul Ansor</string>
+    <string name="package_name">id.or.ansor.rawalumbu.bukusaku</string>
+    <string name="custom_url_scheme">id.or.ansor.rawalumbu.bukusaku</string>
+</resources>

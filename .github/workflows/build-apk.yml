@@ -80,6 +80,39 @@ jobs:
           # Sinkronisasi aset web dist ke native android
           npx --yes @capacitor/cli sync android
 
+          # Pastikan direktori dan resource values esensial (colors, strings, styles) selalu lengkap
+          mkdir -p android/app/src/main/res/values android/app/src/main/res/xml
+          
+          if [ ! -f "android/app/src/main/res/values/colors.xml" ]; then
+            echo "⚠️ colors.xml tidak ditemukan, membuat colors.xml..."
+            cat << 'EOF' > android/app/src/main/res/values/colors.xml
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="colorPrimary">#059669</color>
+    <color name="colorPrimaryDark">#047857</color>
+    <color name="colorAccent">#10B981</color>
+</resources>
+EOF
+          fi
+
+          if [ ! -f "android/app/src/main/res/values/strings.xml" ]; then
+            echo "⚠️ strings.xml tidak ditemukan, membuat strings.xml..."
+            cat << 'EOF' > android/app/src/main/res/values/strings.xml
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">MDS Rijalul Ansor</string>
+    <string name="title_activity_main">MDS Rijalul Ansor</string>
+    <string name="package_name">id.or.ansor.rawalumbu.bukusaku</string>
+    <string name="custom_url_scheme">id.or.ansor.rawalumbu.bukusaku</string>
+</resources>
+EOF
+          fi
+
+          if [ ! -f "android/app/src/main/res/values/styles.xml" ]; then
+            echo "⚠️ styles.xml tidak ditemukan, mengekstrak dari template..."
+            tar -zxvf node_modules/@capacitor/cli/assets/android-template.tar.gz -C android app/src/main/res/values app/src/main/res/xml/file_paths.xml || true
+          fi
+
       - name: 🔑 Grant Execute Permission to Gradlew
         run: |
           if [ ! -f "./android/gradlew" ]; then
