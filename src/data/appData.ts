@@ -500,68 +500,7 @@ export const BEDAH_KITAB_DATA: KitabItem[] = [
   }
 ];
 
-export const JADWAL_MDS_DATA: JadwalItem[] = [
-  {
-    id: 'jadwal-1',
-    title: 'Rutinan MDS Rijalul Ansor PAC Rawalumbu - Bojong Rawalumbu',
-    category: 'Rutinan',
-    date: 'Kamis Malam Jumat, 17 September 2026',
-    time: '19.30 WIB (Ba\'da Isya) s.d Selesai',
-    location: 'Masjid Jami\' Al-Ikhlas',
-    address: 'Jl. Raya Narogong Km. 5, Bojong Rawalumbu, Kec. Rawalumbu, Kota Bekasi',
-    khodim: 'Ust. M. Ridwan, S.Pd.I (Ketua MDS Rijalul Ansor PAC Rawalumbu)',
-    notes: 'Kajian Kitab Risalah Aswaja & Pembacaan Ratib Al-Haddad. Disediakan konsumsi berkah majelis.',
-    isUpcoming: true
-  },
-  {
-    id: 'jadwal-2',
-    title: 'Dzikir & Sholawat Keliling Ranting Sepanjang Jaya',
-    category: 'Ranting',
-    date: 'Ahad Pagi, 20 September 2026',
-    time: '06.30 WIB s.d Selesai',
-    location: 'Musholla Nurul Huda',
-    address: 'Jl. Pramuka Raya No. 42, Sepanjang Jaya, Rawalumbu',
-    khodim: 'Kyai Ahmad Fauzi (Mustasyar MWC NU Rawalumbu)',
-    notes: 'Istighotsah Kubro & Sarapan Berkah bersama Warga Nahdliyin.',
-    isUpcoming: true
-  },
-  {
-    id: 'jadwal-3',
-    title: 'Bedah Kitab Ta\'limul Muta\'allim & Kaderisasi Ansor',
-    category: 'Kajian',
-    date: 'Kamis Malam Jumat, 24 September 2026',
-    time: '20.00 WIB s.d Selesai',
-    location: 'Gedung MWC NU Rawalumbu',
-    address: 'Komplek Kemang Pratama, Bojong Rawalumbu',
-    khodim: 'Gus Hafidz Al-Makki & Sahabat Ansor Rawalumbu',
-    notes: 'Wajib diikuti seluruh pengurus PAC dan PR GP Ansor se-Kecamatan Rawalumbu.',
-    isUpcoming: true
-  },
-  {
-    id: 'jadwal-4',
-    title: 'Peringatan Maulid Nabi Muhammad SAW & Harlah MDS',
-    category: 'PHBI',
-    date: 'Sabtu Malam Ahad, 03 Oktober 2026',
-    time: '19.30 WIB s.d 23.30 WIB',
-    location: 'Halaman Masjid Raya Pengasinan',
-    address: 'Jl. Pengasinan Tengah, Kel. Pengasinan, Rawalumbu',
-    khodim: 'Habib Ali Zaenal Abidin Al-Hamid & Hadroh MDS Rijalul Ansor',
-    notes: 'Gema 10.000 Sholawat Rijalul Ansor bersama ribuan jamaah se-Kota Bekasi.',
-    isUpcoming: true
-  },
-  {
-    id: 'jadwal-5',
-    title: 'Rutinan MDS Ranting Bojong Menteng',
-    category: 'Ranting',
-    date: 'Jumat Malam Sabtu, 09 Oktober 2026',
-    time: '19.45 WIB s.d Selesai',
-    location: 'Masjid Baiturrahim',
-    address: 'Kelurahan Bojong Menteng, Rawalumbu, Kota Bekasi',
-    khodim: 'Ust. Nurul Huda & Sahabat Banser Rawalumbu',
-    notes: 'Tahlil akbar dan ziarah kubur sesepuh ulama Rawalumbu.',
-    isUpcoming: false
-  }
-];
+export const JADWAL_MDS_DATA: JadwalItem[] = [];
 
 export const PROFILE_INFO = {
   namaAplikasi: 'BUKU SAKU MDS RIJALUL ANSOR',

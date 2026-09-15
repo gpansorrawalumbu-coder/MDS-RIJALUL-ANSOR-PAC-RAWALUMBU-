@@ -1,5 +1,5 @@
 import React from 'react';
-import mdsEmblemImg from '../assets/images/mds_emblem_1788998681592.jpg';
+import mdsLogoTransparan from '../assets/images/mds_logo_transparan.png';
 
 interface MdsEmblemProps {
   size?: number;
@@ -14,33 +14,24 @@ export const MdsEmblem: React.FC<MdsEmblemProps> = ({
 }) => {
   return (
     <div
-      className={`relative rounded-full flex items-center justify-center select-none ${className}`}
+      className={`relative inline-flex items-center justify-center select-none shrink-0 ${className}`}
       style={{
         width: size,
         height: size,
-        boxShadow: withGlow
-          ? '0 10px 25px -3px rgba(14, 104, 59, 0.45), 0 4px 10px -2px rgba(212, 175, 55, 0.35)'
-          : '0 4px 14px rgba(0, 0, 0, 0.18)',
       }}
     >
-      {/* Outer Metallic Gold Trim Ring */}
-      <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-amber-600 via-yellow-300 to-amber-500 p-[2.5px] shadow-sm">
-        {/* Inner Emerald Ring */}
-        <div className="w-full h-full rounded-full bg-[#09532e] p-[2px] flex items-center justify-center overflow-hidden">
-          {/* Inner Golden Hairline */}
-          <div className="w-full h-full rounded-full bg-gradient-to-b from-yellow-200 to-amber-500 p-[1.5px] flex items-center justify-center">
-            {/* White Background with Image Emblem */}
-            <div className="w-full h-full rounded-full bg-white flex items-center justify-center overflow-hidden relative">
-              <img
-                src={mdsEmblemImg}
-                alt="Logo Majelis Dzikir Dan Sholawat Rijalul Ansor PAC Rawalumbu"
-                className="w-full h-full object-cover scale-105"
-                referrerPolicy="no-referrer"
-              />
-            </div>
-          </div>
-        </div>
-      </div>
+      <img
+        src={mdsLogoTransparan}
+        alt="Logo Resmi Majelis Dzikir Dan Sholawat Rijalul Ansor PAC Rawalumbu"
+        className="w-full h-full object-contain transition-transform duration-200"
+        style={{
+          filter: withGlow
+            ? 'drop-shadow(0 8px 20px rgba(9, 83, 46, 0.45)) drop-shadow(0 2px 8px rgba(212, 175, 55, 0.4))'
+            : 'drop-shadow(0 4px 10px rgba(0, 0, 0, 0.22))',
+        }}
+        referrerPolicy="no-referrer"
+      />
     </div>
   );
 };
+

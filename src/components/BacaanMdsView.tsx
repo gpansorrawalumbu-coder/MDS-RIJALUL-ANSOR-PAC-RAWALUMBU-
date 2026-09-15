@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { HADLOROT_BAGIAN_DATA, HADLOROT_ISTIGHOTSAH_META } from '../data/hadlorotIstighotsahData';
 import { HadlorotReaderView } from './HadlorotReaderView';
+import { MaulidBarzanjiNuView } from './MaulidBarzanjiNuView';
 
 interface BacaanMdsViewProps {
   onBack?: () => void;
@@ -106,16 +107,16 @@ const BACAAN_LIST_ITEMS: BacaanCardMeta[] = [
     index: 4,
     numberStr: '05',
     category: 'Maulid',
-    arabicTitle: 'مَوْلِدُ الْبَرْزَنْجِيْ (الْمُقَدِّمَةُ وَ١٨ بَابًا كَامِلًا مَعَ مَحَلِّ الْقِيَامِ وَالدُّعَاءِ)',
-    title: 'Maulid Al-Barzanji (18 Bab & Qiyam Lengkap)',
-    subtitle: "Karya: As-Sayyid Ja'far bin Hasan bin Abdul Karim Al-Barzanji",
+    arabicTitle: 'مَوْلِدُ الْبَرْزَنْجِيْ (نُسْخَةُ نَهْضَةِ الْعُلَمَاءِ أُوْنْلَايْنِ)',
+    title: 'Maulid Al-Barzanji (Versi NU Online)',
+    subtitle: 'Layout Tampilan Persis Quran NU Online (20 Bab)',
     author: "As-Sayyid Ja'far bin Hasan bin Abdul Karim Al-Barzanji",
-    sanadSource: 'Kitab Maulid Al-Barzanji & Turots Nahdlatul Ulama',
+    sanadSource: 'https://quran.nu.or.id/maulid/maulidul-barzanji',
     summary:
-      "Naskah lengkap Maulid Al-Barzanji: Mukaddimah Qasidah (Ya Robbi Sholli 'Ala Muhammad), 18 Bab Sirah Nabawiyyah, Mahallul Qiyam (Asyraqal Badru), serta Doa Penutup Khatam Maulid dengan teks Arab berharakat, transliterasi Latin, dan terjemahan.",
-    sectionCount: 21,
-    badge: '21 Bagian Lengkap',
-    highlightNotes: ['Mukaddimah & 18 Bab', 'Mahallul Qiyam Lengkap', 'Doa Khatam Maulid']
+      "Tata letak tampilan UI persis quran.nu.or.id/maulid/maulidul-barzanji. Lengkap 20 bab: Bab I (Abtadiul imla-a) hingga Bab XIX (Allâhumma yâ bâsithal yadayni), ornamen sholawat tarji', transliterasi latin, terjemahan, dan navigasi bab cepat.",
+    sectionCount: 20,
+    badge: 'NU Online (20 Bab)',
+    highlightNotes: ['Layout NU Online Asli', '20 Bab & Mahallul Qiyam', 'Navigasi Bab & Ukuran Font']
   }
 ];
 
@@ -128,6 +129,13 @@ export const BacaanMdsView: React.FC<BacaanMdsViewProps> = ({ onBack, onOpenDraw
 
   // If a reading is selected, render the Reader View positioned directly on it
   if (selectedBagianIdx !== null) {
+    if (selectedBagianIdx === 4) {
+      return (
+        <MaulidBarzanjiNuView
+          onBack={() => setSelectedBagianIdx(null)}
+        />
+      );
+    }
     return (
       <HadlorotReaderView
         initialBagianIndex={selectedBagianIdx}

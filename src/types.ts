@@ -54,6 +54,13 @@ export interface KitabItem {
   chapters: KitabChapter[];
 }
 
+export interface JadwalMedia {
+  type: 'image' | 'video';
+  url: string;
+  name?: string;
+  size?: number;
+}
+
 export interface JadwalItem {
   id: string;
   title: string;
@@ -65,4 +72,6 @@ export interface JadwalItem {
   khodim: string;
   notes?: string;
   isUpcoming: boolean;
+  media?: JadwalMedia;
+  createdAt?: number;
 }

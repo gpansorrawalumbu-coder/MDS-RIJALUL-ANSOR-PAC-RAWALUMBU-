@@ -24,12 +24,9 @@ export const BottomNav: React.FC<BottomNavProps> = ({ activeTab, onSelectTab }) 
             aria-label="Kembali ke Beranda MDS"
             className="group relative focus:outline-hidden block active:scale-90 transition-transform duration-200"
           >
-            {/* Outer Gold Ring Frame */}
-            <div className="p-1 rounded-full bg-gradient-to-b from-[#f3df93] via-[#d4af37] to-[#aa8017] shadow-lg shadow-emerald-950/25">
-              {/* Inner White Pad */}
-              <div className="p-0.5 rounded-full bg-white flex items-center justify-center">
-                <MdsEmblem size={52} withGlow={activeTab === 'beranda'} />
-              </div>
+            {/* Center MDS Logo Button with Transparent Emblem */}
+            <div className="p-0.5 rounded-full bg-white/95 shadow-lg shadow-emerald-950/30 flex items-center justify-center">
+              <MdsEmblem size={56} withGlow={activeTab === 'beranda'} />
             </div>
 
             {/* Active Indicator Pin */}

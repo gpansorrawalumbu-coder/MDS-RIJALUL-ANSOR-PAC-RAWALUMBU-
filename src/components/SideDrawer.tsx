@@ -103,10 +103,10 @@ export const SideDrawer: React.FC<SideDrawerProps> = ({
               <span className="w-5 h-5 rounded-md bg-[#09532e] text-white text-[10px] flex items-center justify-center font-bold shadow-2xs">
                 ﷺ
               </span>
-              <span className="truncate">Maulid Al-Barzanji (18 Bab)</span>
+              <span className="truncate">Maulid Barzanji (Versi NU Online)</span>
             </div>
-            <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-emerald-600 text-white font-medium">
-              Buka
+            <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-[#008b76] text-white font-medium">
+              NU Online
             </span>
           </button>
 
