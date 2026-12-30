@@ -1,61 +1,87 @@
 import React from 'react';
-import { Home, BookOpen, Calendar, Sparkles } from 'lucide-react';
+import { Home, BookOpen, Settings, Star } from 'lucide-react';
 import { ActiveTab } from '../types';
-import { MdsEmblem } from './MdsEmblem';
+import { DeveloperCredit } from './DeveloperCredit';
 
 interface BottomNavProps {
   activeTab: ActiveTab;
   onSelectTab: (tab: ActiveTab) => void;
 }
 
+const PrayingHandsIcon: React.FC<{ className?: string }> = ({ className = '' }) => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.9"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className={className}
+    aria-hidden="true"
+  >
+    <path d="M12 4.5v4.5" />
+    <path d="M7.5 8.5l2.8 4.2v4.8L6 15.2l-1.6-4.2a1.4 1.4 0 0 1 2.4-1.4z" />
+    <path d="M16.5 8.5l-2.8 4.2v4.8L18 15.2l1.6-4.2a1.4 1.4 0 0 0-2.4-1.4z" />
+    <path d="M6.5 19.5c1.5-1.2 3.3-1.8 5.5-1.8s4 .6 5.5 1.8" />
+    <path d="M9.5 6.8l.9-2.2" />
+    <path d="M14.5 6.8l-.9-2.2" />
+  </svg>
+);
+
 export const BottomNav: React.FC<BottomNavProps> = ({ activeTab, onSelectTab }) => {
   return (
     <nav
       aria-label="Navigasi Utama"
-      className="fixed bottom-0 inset-x-0 z-40 max-w-[430px] mx-auto select-none pointer-events-auto"
+      className="fixed bottom-0 inset-x-0 z-40 w-full select-none pointer-events-auto"
     >
-      {/* Curved Container with Soft Top Shadow and Elegant White Finish */}
-      <div className="relative bg-white/95 backdrop-blur-md rounded-t-[28px] shadow-[0_-8px_30px_rgba(6,56,30,0.12)] border-t border-stone-200/90 px-2 pt-1 pb-2">
-        {/* Center Floating MDS Logo Button - Elevated & Prominent with Golden Ring */}
-        <div className="absolute -top-7 left-1/2 -translate-x-1/2 z-50">
+      {/* Tactile 3D White Curved Navigation Bar with Floating Emerald-Gold MDS Orb */}
+      <div className="relative bg-gradient-to-b from-white via-[#fcfbf7] to-[#f2eee1] rounded-t-[26px] shadow-[0_-8px_24px_rgba(5,52,26,0.16),inset_0_2px_0_rgba(255,255,255,1)] border-t border-[#e2dac2] px-2 pt-1 pb-1">
+        {/* Center Elevated 3D Emerald & Gold MDS Jewel Orb */}
+        <div className="absolute -top-5 left-1/2 -translate-x-1/2 z-50">
           <button
             id="btn-nav-center-logo"
             onClick={() => onSelectTab('beranda')}
             aria-label="Kembali ke Beranda MDS"
-            className="group relative focus:outline-hidden block active:scale-90 transition-transform duration-200"
+            className="group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 block active:translate-y-[2px] transition-transform cursor-pointer rounded-full"
           >
-            {/* Center MDS Logo Button with Transparent Emblem */}
-            <div className="p-0.5 rounded-full bg-white/95 shadow-lg shadow-emerald-950/30 flex items-center justify-center">
-              <MdsEmblem size={56} withGlow={activeTab === 'beranda'} />
-            </div>
-
-            {/* Active Indicator Pin */}
-            {activeTab === 'beranda' && (
-              <span className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-4 h-1 bg-[#09532e] rounded-full shadow-xs" />
-            )}
+            <span className="w-[60px] h-[60px] rounded-full p-[2.5px] bg-gradient-to-b from-[#fff7bd] via-[#dca62a] to-[#7c5306] shadow-[0_4px_0_#593a04,0_8px_16px_rgba(5,52,26,0.38)] flex items-center justify-center">
+              <span className="relative w-full h-full rounded-full orb-3d-green flex flex-col items-center justify-center text-white overflow-hidden">
+                <span className="absolute top-[2px] inset-x-[6px] h-[38%] rounded-full bg-gradient-to-b from-white/45 to-transparent pointer-events-none" />
+                <Star className="relative w-5 h-5 fill-white text-white drop-shadow-[0_1.5px_1.5px_rgba(0,0,0,0.4)]" />
+                <span className="relative text-[9.5px] font-extrabold tracking-wide leading-none mt-0.5 drop-shadow-[0_1px_1px_rgba(0,0,0,0.4)]">
+                  MDS
+                </span>
+              </span>
+            </span>
           </button>
         </div>
 
         {/* 5-Column Navigation Grid */}
-        <div className="grid grid-cols-5 items-end h-14">
+        <div className="grid grid-cols-5 items-center h-[48px] max-w-2xl mx-auto">
           {/* 1. Beranda */}
           <button
             id="nav-item-beranda"
             onClick={() => onSelectTab('beranda')}
-            className={`flex flex-col items-center justify-center py-1 transition-colors relative ${
-              activeTab === 'beranda'
-                ? 'text-[#09532e] font-bold'
-                : 'text-stone-400 hover:text-stone-600'
+            className={`relative flex flex-col items-center justify-center h-full transition-colors cursor-pointer ${
+              activeTab === 'beranda' ? 'text-[#085c2e]' : 'text-slate-500 hover:text-slate-700'
             }`}
           >
             <Home
-              className={`w-5 h-5 transition-transform ${
-                activeTab === 'beranda' ? 'scale-110 stroke-[2.4]' : 'stroke-[1.8]'
+              className={`w-[21px] h-[21px] ${
+                activeTab === 'beranda'
+                  ? 'fill-[#085c2e] stroke-[#085c2e] drop-shadow-[0_1px_2px_rgba(8,92,46,0.25)]'
+                  : 'stroke-[1.9]'
               }`}
             />
-            <span className="text-[10px] mt-1 tracking-tight font-medium">Beranda</span>
+            <span
+              className={`text-[10px] leading-none mt-1 whitespace-nowrap ${
+                activeTab === 'beranda' ? 'font-extrabold' : 'font-medium'
+              }`}
+            >
+              Beranda
+            </span>
             {activeTab === 'beranda' && (
-              <span className="absolute bottom-0 w-6 h-0.5 bg-[#09532e] rounded-full" />
+              <span className="absolute bottom-0.5 w-8 h-[2.5px] rounded-full bg-gradient-to-r from-[#064a24] via-[#138f4a] to-[#064a24] shadow-[0_1px_3px_rgba(8,92,46,0.35)]" />
             )}
           </button>
 
@@ -63,85 +89,78 @@ export const BottomNav: React.FC<BottomNavProps> = ({ activeTab, onSelectTab }) 
           <button
             id="nav-item-bacaan"
             onClick={() => onSelectTab('bacaan')}
-            className={`flex flex-col items-center justify-center py-1 transition-colors relative ${
-              activeTab === 'bacaan'
-                ? 'text-[#09532e] font-bold'
-                : 'text-stone-400 hover:text-stone-600'
+            className={`relative flex flex-col items-center justify-center h-full transition-colors cursor-pointer ${
+              activeTab === 'bacaan' ? 'text-[#085c2e]' : 'text-slate-500 hover:text-slate-700'
             }`}
           >
             <BookOpen
-              className={`w-5 h-5 transition-transform ${
-                activeTab === 'bacaan' ? 'scale-110 stroke-[2.4]' : 'stroke-[1.8]'
+              className={`w-[21px] h-[21px] ${
+                activeTab === 'bacaan' ? 'stroke-[2.3]' : 'stroke-[1.9]'
               }`}
             />
-            <span className="text-[10px] mt-1 tracking-tight font-medium">Bacaan</span>
+            <span
+              className={`text-[10px] leading-none mt-1 whitespace-nowrap ${
+                activeTab === 'bacaan' ? 'font-extrabold' : 'font-medium'
+              }`}
+            >
+              Bacaan
+            </span>
             {activeTab === 'bacaan' && (
-              <span className="absolute bottom-0 w-6 h-0.5 bg-[#09532e] rounded-full" />
+              <span className="absolute bottom-0.5 w-8 h-[2.5px] rounded-full bg-gradient-to-r from-[#064a24] via-[#138f4a] to-[#064a24]" />
             )}
           </button>
 
-          {/* 3. Center Space for Floating Logo Label */}
-          <button
-            onClick={() => onSelectTab('beranda')}
-            className="flex flex-col items-center justify-end pb-1"
-          >
-            <span
-              className={`text-[10px] font-extrabold tracking-tight transition-colors ${
-                activeTab === 'beranda' ? 'text-[#09532e]' : 'text-stone-400'
-              }`}
-            >
-              MDS
-            </span>
-          </button>
+          {/* 3. Spacer under Floating Center MDS Orb */}
+          <div aria-hidden="true" className="h-full" />
 
           {/* 4. Tahlil & Yasin */}
           <button
             id="nav-item-tahlil"
             onClick={() => onSelectTab('tahlil')}
-            className={`flex flex-col items-center justify-center py-1 transition-colors relative ${
-              activeTab === 'tahlil'
-                ? 'text-[#09532e] font-bold'
-                : 'text-stone-400 hover:text-stone-600'
+            className={`relative flex flex-col items-center justify-center h-full transition-colors cursor-pointer ${
+              activeTab === 'tahlil' ? 'text-[#085c2e]' : 'text-slate-500 hover:text-slate-700'
             }`}
           >
-            <Sparkles
-              className={`w-5 h-5 transition-transform ${
-                activeTab === 'tahlil' ? 'scale-110 stroke-[2.4]' : 'stroke-[1.8]'
+            <PrayingHandsIcon className="w-[21px] h-[21px]" />
+            <span
+              className={`text-[10px] leading-none mt-1 whitespace-nowrap ${
+                activeTab === 'tahlil' ? 'font-extrabold' : 'font-medium'
               }`}
-            />
-            <span className="text-[10px] mt-1 tracking-tight whitespace-nowrap font-medium">
-              Tahlil & Yasin
+            >
+              Tahlil &amp; Yasin
             </span>
             {activeTab === 'tahlil' && (
-              <span className="absolute bottom-0 w-6 h-0.5 bg-[#09532e] rounded-full" />
+              <span className="absolute bottom-0.5 w-8 h-[2.5px] rounded-full bg-gradient-to-r from-[#064a24] via-[#138f4a] to-[#064a24]" />
             )}
           </button>
 
-          {/* 5. Jadwal */}
+          {/* 5. Pengaturan */}
           <button
-            id="nav-item-jadwal"
-            onClick={() => onSelectTab('jadwal')}
-            className={`flex flex-col items-center justify-center py-1 transition-colors relative ${
-              activeTab === 'jadwal'
-                ? 'text-[#09532e] font-bold'
-                : 'text-stone-400 hover:text-stone-600'
+            id="nav-item-pengaturan"
+            onClick={() => onSelectTab('pengaturan')}
+            className={`relative flex flex-col items-center justify-center h-full transition-colors cursor-pointer ${
+              activeTab === 'pengaturan' ? 'text-[#085c2e]' : 'text-slate-500 hover:text-slate-700'
             }`}
           >
-            <Calendar
-              className={`w-5 h-5 transition-transform ${
-                activeTab === 'jadwal' ? 'scale-110 stroke-[2.4]' : 'stroke-[1.8]'
+            <Settings
+              className={`w-[21px] h-[21px] ${
+                activeTab === 'pengaturan' ? 'stroke-[2.3]' : 'stroke-[1.9]'
               }`}
             />
-            <span className="text-[10px] mt-1 tracking-tight font-medium">Jadwal</span>
-            {activeTab === 'jadwal' && (
-              <span className="absolute bottom-0 w-6 h-0.5 bg-[#09532e] rounded-full" />
+            <span
+              className={`text-[10px] leading-none mt-1 whitespace-nowrap ${
+                activeTab === 'pengaturan' ? 'font-extrabold' : 'font-medium'
+              }`}
+            >
+              Pengaturan
+            </span>
+            {activeTab === 'pengaturan' && (
+              <span className="absolute bottom-0.5 w-8 h-[2.5px] rounded-full bg-gradient-to-r from-[#064a24] via-[#138f4a] to-[#064a24]" />
             )}
           </button>
         </div>
-
-        {/* Android Gesture Bar Inset */}
-        <div className="w-28 h-1 bg-stone-300/70 rounded-full mx-auto mt-0.5" />
       </div>
+      <DeveloperCredit variant="bar" />
     </nav>
   );
 };

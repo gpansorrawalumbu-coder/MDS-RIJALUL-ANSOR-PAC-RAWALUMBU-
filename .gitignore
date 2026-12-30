@@ -9,3 +9,4 @@ coverage/
 .gradle/
 local.properties
 release-apk/
+android/app/src/main/assets/public/

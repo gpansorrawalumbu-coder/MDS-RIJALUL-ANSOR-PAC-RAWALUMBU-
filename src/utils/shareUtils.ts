@@ -58,9 +58,11 @@ export function generateJadwalBroadcastText(item: JadwalItem): string {
     `👤 *Khodim / Penceramah:* ${item.khodim}\n` +
     (item.notes ? `📝 *Catatan / Susunan Acara:* ${item.notes}\n` : '') +
     `═════════════════════════\n` +
-    `📲 *Akun Resmi Media Sosial PAC GP Ansor Rawalumbu:*\n` +
-    `Instagram: @gpansor.rawalumbu\n` +
-    `https://instagram.com/gpansor.rawalumbu\n\n` +
+    `📲 *Akun Resmi Media Sosial PAC GP Ansor Rawalumbu (@gpansor.rawalumbu):*\n` +
+    `• Instagram: https://instagram.com/gpansor.rawalumbu\n` +
+    `• YouTube: https://youtube.com/@gpansor.rawalumbu\n` +
+    `• Facebook: https://facebook.com/gpansor.rawalumbu\n` +
+    `• TikTok: https://tiktok.com/@gpansor.rawalumbu\n\n` +
     `_Mari hadir dan syiarkan bersama untuk menghidupkan tradisi amaliyah Ahlussunnah Wal Jama'ah An-Nahdliyyah._\n\n` +
     `#MDSRijalulAnsor #PACGPAnsorRawalumbu #RawalumbuBerdzikir #GPAnsorRawalumbu`
   );

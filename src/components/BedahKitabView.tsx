@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
-import { ChevronLeft, ChevronRight, BookMarked, Layers, Share2, Maximize2, Minimize2, Sparkles } from 'lucide-react';
+import { ChevronLeft, ChevronRight, BookMarked, Layers, Share2, Maximize2, Minimize2, Sparkles, Volume2 } from 'lucide-react';
 import { BEDAH_KITAB_DATA } from '../data/appData';
 import { KitabItem } from '../types';
 import { useReadingFullscreen } from '../context/ReadingFullscreenContext';
+import { useTextToSpeech, TtsTrackItem } from '../context/TextToSpeechContext';
+import { TtsCardButton } from './TtsCardButton';
 
 interface BedahKitabViewProps {
   onBack: () => void;
@@ -14,6 +16,7 @@ export const BedahKitabView: React.FC<BedahKitabViewProps> = ({ onBack }) => {
   const [copiedNotification, setCopiedNotification] = useState(false);
 
   const { isFullScreen, toggleFullScreen, bindDoubleClick } = useReadingFullscreen();
+  const { isItemPlaying, playPlaylist, isSupported: isTtsSupported } = useTextToSpeech();
 
   const handleShare = () => {
     if (selectedKitab) {
@@ -42,9 +45,9 @@ export const BedahKitabView: React.FC<BedahKitabViewProps> = ({ onBack }) => {
   if (selectedKitab) {
     const chapter = selectedKitab.chapters[activeChapterIndex];
     return (
-      <div className="w-full min-h-screen bg-stone-50 pb-28 text-slate-800">
+      <div className="w-full min-h-full bg-stone-50 pb-[calc(6.5rem+env(safe-area-inset-bottom))] text-slate-800">
         {/* Detail Header */}
-        <header className="sticky top-0 z-30 bg-[#09532e] text-white shadow-md px-3 py-3 flex items-center justify-between">
+        <header className="sticky top-0 z-30 bg-[#09532e] text-white shadow-md px-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 flex items-center justify-between">
           <button
             onClick={() => setSelectedKitab(null)}
             className="flex items-center gap-1 py-1 px-2.5 rounded-lg bg-white/10 active:bg-white/20 text-xs font-semibold"
@@ -186,7 +189,7 @@ export const BedahKitabView: React.FC<BedahKitabViewProps> = ({ onBack }) => {
         {/* Chapter Content Card */}
         {chapter && (
           <div
-            className="p-4 space-y-4 touch-pan-y"
+            className="p-4 max-w-3xl mx-auto space-y-4 touch-pan-y"
             {...bindDoubleClick({
               onSwipeLeft: handleNextChapter,
               onSwipeRight: handlePrevChapter,
@@ -198,11 +201,32 @@ export const BedahKitabView: React.FC<BedahKitabViewProps> = ({ onBack }) => {
                   <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 uppercase tracking-wider">
                     {chapter.nomorPasal || `Bagian ${activeChapterIndex + 1}`}
                   </span>
-                  {chapter.id && (
-                    <span className="text-[10px] font-mono font-medium px-2 py-0.5 rounded-md bg-stone-100 text-stone-500 border border-stone-200">
-                      ID: {chapter.id}
-                    </span>
-                  )}
+                  <div className="flex items-center gap-1.5">
+                    {isTtsSupported && (
+                      <TtsCardButton
+                        compact
+                        item={{
+                          id: `kitab-${selectedKitab.id}-${activeChapterIndex}`,
+                          title: `${selectedKitab.title}: ${chapter.title}`,
+                          subtitle: selectedKitab.author,
+                          arabic: chapter.dalil || '',
+                          translation: `${chapter.title}. ${chapter.summary}. ${chapter.content}`,
+                        }}
+                        playlist={selectedKitab.chapters.map((ch, cIdx) => ({
+                          id: `kitab-${selectedKitab.id}-${cIdx}`,
+                          title: `${selectedKitab.title}: ${ch.title}`,
+                          subtitle: selectedKitab.author,
+                          arabic: ch.dalil || '',
+                          translation: `${ch.title}. ${ch.summary}. ${ch.content}`,
+                        }))}
+                      />
+                    )}
+                    {chapter.id && (
+                      <span className="text-[10px] font-mono font-medium px-2 py-0.5 rounded-md bg-stone-100 text-stone-500 border border-stone-200">
+                        ID: {chapter.id}
+                      </span>
+                    )}
+                  </div>
                 </div>
                 <h4 className="text-lg font-bold text-[#094c2a] mt-1 font-display">
                   {chapter.title}
@@ -324,9 +348,9 @@ export const BedahKitabView: React.FC<BedahKitabViewProps> = ({ onBack }) => {
 
   // Kitab List
   return (
-    <div className="w-full min-h-screen bg-stone-50 pb-28 text-slate-800">
+    <div className="w-full min-h-full bg-stone-50 pb-[calc(6.5rem+env(safe-area-inset-bottom))] text-slate-800">
       {/* Top Header */}
-      <header className="sticky top-0 z-30 bg-[#09532e] text-white shadow-md px-4 py-3.5 flex items-center justify-between">
+      <header className="sticky top-0 z-30 bg-[#09532e] text-white shadow-md px-4 pt-[max(0.875rem,env(safe-area-inset-top))] pb-3.5 flex items-center justify-between">
         <button
           onClick={onBack}
           className="flex items-center gap-1.5 py-1 px-2.5 rounded-lg bg-white/10 active:bg-white/20 text-xs font-semibold"
@@ -335,7 +359,7 @@ export const BedahKitabView: React.FC<BedahKitabViewProps> = ({ onBack }) => {
           <span>Beranda</span>
         </button>
         <h1 className="text-base font-bold font-display uppercase tracking-wide">
-          BEDAH KITAB
+          KITAB KUNING
         </h1>
         <div className="w-16" />
       </header>
@@ -354,7 +378,7 @@ export const BedahKitabView: React.FC<BedahKitabViewProps> = ({ onBack }) => {
       </div>
 
       {/* Kitab Cards with 3D Folder/Binder Styling */}
-      <div className="p-4 space-y-4">
+      <div className="p-4 max-w-3xl mx-auto space-y-4">
         {BEDAH_KITAB_DATA.map((kitab, kIdx) => (
           <button
             key={kitab.id}

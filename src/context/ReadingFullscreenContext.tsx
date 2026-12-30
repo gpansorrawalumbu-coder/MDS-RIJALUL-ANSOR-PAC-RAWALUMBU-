@@ -56,16 +56,29 @@ export const ReadingFullscreenProvider: React.FC<{ children: React.ReactNode }> 
         } catch {}
       }
 
-      // Try native HTML5 browser fullscreen
+      // Try native HTML5 browser fullscreen with vendor prefix support (Chrome, Android WebView, Safari, iOS)
       try {
+        const docEl = document.documentElement as any;
+        const doc = document as any;
+
         if (next) {
-          if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
-            document.documentElement.requestFullscreen().catch(() => {});
+          const reqFn =
+            docEl.requestFullscreen ||
+            docEl.webkitRequestFullscreen ||
+            docEl.mozRequestFullScreen ||
+            docEl.msRequestFullscreen;
+          if (!doc.fullscreenElement && !doc.webkitFullscreenElement && reqFn) {
+            reqFn.call(docEl).catch(() => {});
           }
           showToast('📖 Mode Layar Penuh • Ketuk 2x lagi untuk keluar');
         } else {
-          if (document.fullscreenElement && document.exitFullscreen) {
-            document.exitFullscreen().catch(() => {});
+          const exitFn =
+            doc.exitFullscreen ||
+            doc.webkitExitFullscreen ||
+            doc.mozCancelFullScreen ||
+            doc.msExitFullscreen;
+          if ((doc.fullscreenElement || doc.webkitFullscreenElement) && exitFn) {
+            exitFn.call(doc).catch(() => {});
           }
           showToast('Kembali ke Tampilan Semula');
         }
@@ -83,14 +96,19 @@ export const ReadingFullscreenProvider: React.FC<{ children: React.ReactNode }> 
   // Sync state if user exits via browser Escape key or native back gesture
   useEffect(() => {
     const handleFullscreenChange = () => {
-      if (!document.fullscreenElement) {
+      const doc = document as any;
+      if (!doc.fullscreenElement && !doc.webkitFullscreenElement && !doc.mozFullScreenElement) {
         setIsFullScreen(false);
       }
     };
 
     document.addEventListener('fullscreenchange', handleFullscreenChange);
+    document.addEventListener('webkitfullscreenchange', handleFullscreenChange);
+    document.addEventListener('mozfullscreenchange', handleFullscreenChange);
     return () => {
       document.removeEventListener('fullscreenchange', handleFullscreenChange);
+      document.removeEventListener('webkitfullscreenchange', handleFullscreenChange);
+      document.removeEventListener('mozfullscreenchange', handleFullscreenChange);
     };
   }, []);
 
@@ -131,8 +149,8 @@ export const ReadingFullscreenProvider: React.FC<{ children: React.ReactNode }> 
     const dx = Math.abs(touch.clientX - touchStartPosRef.current.x);
     const dy = Math.abs(touch.clientY - touchStartPosRef.current.y);
 
-    // If movement exceeds 9 pixels, it's definitely a scroll / drag gesture (geser)
-    if (dx > 9 || dy > 9) {
+    // If movement exceeds 14 pixels, it's definitely a scroll / drag gesture (geser)
+    if (dx > 14 || dy > 14) {
       isScrollingOrSwipingRef.current = true;
       // Also reset any pending first tap, so moving finger cannot combine with previous tap
       lastCleanTapTimeRef.current = 0;
@@ -206,8 +224,8 @@ export const ReadingFullscreenProvider: React.FC<{ children: React.ReactNode }> 
         if (!touch) return;
 
         const duration = Date.now() - touchStartTimeRef.current;
-        // A tap must be short (< 280ms). If held longer, it's a long press or resting finger
-        if (duration > 280) {
+        // A tap must be short (< 350ms). If held longer, it's a long press or resting finger
+        if (duration > 350) {
           lastCleanTapTimeRef.current = 0;
           return;
         }
@@ -215,7 +233,7 @@ export const ReadingFullscreenProvider: React.FC<{ children: React.ReactNode }> 
         // Check final displacement from start position
         const endDisplacementX = Math.abs(touch.clientX - touchStartPosRef.current.x);
         const endDisplacementY = Math.abs(touch.clientY - touchStartPosRef.current.y);
-        if (endDisplacementX > 10 || endDisplacementY > 10) {
+        if (endDisplacementX > 15 || endDisplacementY > 15) {
           // Finger shifted too much (geser)
           lastCleanTapTimeRef.current = 0;
           return;
@@ -230,9 +248,9 @@ export const ReadingFullscreenProvider: React.FC<{ children: React.ReactNode }> 
         );
 
         // Double tap criteria:
-        // 1. Two taps occurred between 60ms and 360ms apart
-        // 2. Second tap landed within 36px radius of the first tap
-        if (timeSinceLastTap >= 60 && timeSinceLastTap <= 360 && distFromLastTap < 36) {
+        // 1. Two taps occurred between 50ms and 420ms apart
+        // 2. Second tap landed within 48px radius of the first tap
+        if (timeSinceLastTap >= 50 && timeSinceLastTap <= 420 && distFromLastTap < 48) {
           // Genuine double tap on touch screen!
           toggleFullScreen();
           lastCleanTapTimeRef.current = 0; // reset to prevent 3rd tap from re-triggering

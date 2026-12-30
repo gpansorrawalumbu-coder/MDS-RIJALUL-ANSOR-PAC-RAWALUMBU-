@@ -1,8 +1,19 @@
 @import "tailwindcss";
 
 @layer base {
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100%;
+    min-height: 100dvh;
+    margin: 0;
+    padding: 0;
+  }
+
   body {
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    overscroll-behavior-y: none;
   }
 }
 
@@ -37,6 +48,264 @@
   font-family: 'Plus Jakarta Sans', sans-serif;
 }
 
+.font-regal {
+  font-family: 'Cinzel', 'Lora', serif;
+}
+
+.font-editorial {
+  font-family: 'Lora', 'Amiri', serif;
+}
+
+/* Subtle Islamic lattice pattern overlay for deep emerald surfaces */
+.islamic-lattice-dark {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23d4af37' stroke-width='0.8' stroke-opacity='0.18'%3E%3Cpath d='M32 4 L60 32 L32 60 L4 32 Z'/%3E%3Cpath d='M12 12 L52 12 L52 52 L12 52 Z'/%3E%3Ccircle cx='32' cy='32' r='10'/%3E%3Cpath d='M32 0 L32 12 M32 52 L32 64 M0 32 L12 32 M52 32 L64 32'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 64px 64px;
+}
+
+/* Subtle warm ivory Islamic damask background matching reference canvas */
+.islamic-parchment-bg {
+  background-color: #f8f3e4;
+  background-image:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 252, 240, 0.96) 0%, rgba(246, 239, 219, 0.85) 55%, rgba(235, 222, 189, 0.92) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='88' height='88' viewBox='0 0 88 88'%3E%3Cg fill='none' stroke='%23c8a44d' stroke-width='0.75' stroke-opacity='0.16'%3E%3Cpath d='M44 8 C54 22 66 34 80 44 C66 54 54 66 44 80 C34 66 22 54 8 44 C22 34 34 22 44 8 Z'/%3E%3Cpath d='M44 22 L66 44 L44 66 L22 44 Z'/%3E%3Ccircle cx='44' cy='44' r='6'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 100% 100%, 88px 88px;
+}
+
+/* Crisp clean luminous white canvas with ultra-subtle Islamic lattice texture */
+.islamic-ivory-clean {
+  background-color: #fdfdf9;
+  background-image:
+    radial-gradient(ellipse at 50% 0%, #ffffff 0%, #fbfbf5 60%, #f5f3ea 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='76' height='76' viewBox='0 0 76 76'%3E%3Cg fill='none' stroke='%23c9a955' stroke-width='0.6' stroke-opacity='0.12'%3E%3Cpath d='M38 6 L70 38 L38 70 L6 38 Z'/%3E%3Ccircle cx='38' cy='38' r='11'/%3E%3Cpath d='M38 0 L38 14 M38 62 L38 76 M0 38 L14 38 M62 38 L76 38'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 100% 100%, 76px 76px;
+}
+
+/* Subtle damask texture inside clean white folder cards */
+.folder-card-pattern {
+  background-color: #ffffff;
+  background-image:
+    linear-gradient(160deg, #ffffff 0%, #fdfcf7 65%, #f6f2e5 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23cbb06a' stroke-width='0.55' stroke-opacity='0.16'%3E%3Cpath d='M28 4 L52 28 L28 52 L4 28 Z'/%3E%3Ccircle cx='28' cy='28' r='8'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 100% 100%, 56px 56px;
+}
+
+/* Beveled gold-emerald 3D metallic title text (top metallic face layer) */
+.title-gold-face {
+  background-image: linear-gradient(
+    180deg,
+    #fffbd1 0%,
+    #fce27b 24%,
+    #efb932 48%,
+    #fae17a 68%,
+    #cb941c 88%,
+    #9f6d0b 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 1px 0 rgba(255, 252, 224, 0.35));
+}
+
+/* Crisp clean 3D embossed emerald headline (sharp on every DPI, zero stroke mud) */
+.title-emerald-3d {
+  color: #074422;
+  text-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.9),
+    0 2px 0 #c9d9cc,
+    0 4px 10px rgba(5, 48, 24, 0.22);
+}
+
+/* Tactile 3D white/ivory folder slab with physical bottom lip */
+.card-3d-white {
+  box-shadow:
+    0 5px 0 #d5c8a8,
+    0 6px 0 #b89f62,
+    0 11px 18px rgba(6, 48, 24, 0.16),
+    inset 0 2px 0 rgba(255, 255, 255, 1),
+    inset 0 -2px 5px rgba(176, 152, 92, 0.18);
+  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.card-3d-white:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 7px 0 #d5c8a8,
+    0 8px 0 #b89f62,
+    0 14px 24px rgba(6, 48, 24, 0.22),
+    inset 0 2px 0 rgba(255, 255, 255, 1),
+    inset 0 -2px 5px rgba(176, 152, 92, 0.18);
+}
+
+.card-3d-white:active {
+  transform: translateY(3px) scale(0.985);
+  box-shadow:
+    0 2px 0 #d5c8a8,
+    0 3px 0 #b89f62,
+    0 5px 10px rgba(6, 48, 24, 0.14),
+    inset 0 2px 4px rgba(145, 122, 68, 0.22);
+}
+
+/* 3D beveled emerald capsule for BUKU SAKU MDS */
+.capsule-3d-emerald {
+  background: linear-gradient(180deg, #17944f 0%, #0a6332 54%, #04381b 100%);
+  box-shadow:
+    0 3px 0 #022411,
+    0 6px 12px rgba(4, 42, 20, 0.28),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -2px 3px rgba(0, 18, 8, 0.45);
+}
+
+/* Deep 3D extruded emerald base layer positioned directly behind .title-gold-face */
+.title-gold-extrude {
+  color: #06381c;
+  -webkit-text-stroke: 3px #053319;
+  paint-order: stroke fill;
+  text-shadow:
+    0 1px 0 #074723,
+    0 2px 0 #053319,
+    0 3px 0 #042914,
+    0 4px 0 #03200f,
+    0 5px 0 #02180b,
+    0 8px 14px rgba(2, 24, 11, 0.52);
+}
+
+/* Hexagonal beveled ribbon clip for BUKU SAKU MDS banner */
+.hex-ribbon-clip {
+  clip-path: polygon(16px 0%, calc(100% - 16px) 0%, 100% 50%, calc(100% - 16px) 100%, 16px 100%, 0% 50%);
+}
+
+/* 3D Extruded tactile folder slabs */
+.card-3d-emerald {
+  box-shadow:
+    0 6px 0 #042814,
+    0 7px 0 #6b4706,
+    0 13px 22px rgba(2, 28, 14, 0.42),
+    inset 0 2px 0 rgba(255, 248, 198, 0.58),
+    inset 0 -3px 6px rgba(2, 28, 14, 0.55);
+  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.group:hover .card-3d-emerald {
+  transform: translateY(-2px);
+  box-shadow:
+    0 8px 0 #042814,
+    0 9px 0 #6b4706,
+    0 16px 26px rgba(2, 28, 14, 0.48),
+    inset 0 2px 0 rgba(255, 248, 198, 0.65),
+    inset 0 -3px 6px rgba(2, 28, 14, 0.55);
+}
+
+.group:active .card-3d-emerald {
+  transform: translateY(4px) scale(0.988);
+  box-shadow:
+    0 2px 0 #042814,
+    0 3px 0 #6b4706,
+    0 5px 10px rgba(2, 28, 14, 0.35),
+    inset 0 2px 4px rgba(2, 28, 14, 0.45);
+}
+
+.card-3d-cream {
+  box-shadow:
+    0 6px 0 #8d6714,
+    0 7px 0 #694b0b,
+    0 13px 22px rgba(96, 70, 20, 0.28),
+    inset 0 2px 0 rgba(255, 255, 255, 0.92),
+    inset 0 -3px 6px rgba(173, 136, 54, 0.34);
+  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.group:hover .card-3d-cream {
+  transform: translateY(-2px);
+  box-shadow:
+    0 8px 0 #8d6714,
+    0 9px 0 #694b0b,
+    0 16px 26px rgba(96, 70, 20, 0.34),
+    inset 0 2px 0 rgba(255, 255, 255, 0.98),
+    inset 0 -3px 6px rgba(173, 136, 54, 0.34);
+}
+
+.group:active .card-3d-cream {
+  transform: translateY(4px) scale(0.988);
+  box-shadow:
+    0 2px 0 #8d6714,
+    0 3px 0 #694b0b,
+    0 5px 10px rgba(96, 70, 20, 0.22),
+    inset 0 2px 4px rgba(145, 110, 32, 0.35);
+}
+
+/* 3D Glossy porcelain icon pedestal */
+.icon-pedestal-3d {
+  box-shadow:
+    0 4px 0 rgba(190, 174, 132, 0.95),
+    0 8px 14px rgba(0, 0, 0, 0.28),
+    inset 0 2px 2px rgba(255, 255, 255, 1),
+    inset 0 -2px 3px rgba(160, 136, 78, 0.25);
+}
+
+/* 3D Jewel spherical chevron button */
+.orb-3d-green {
+  background: radial-gradient(circle at 32% 24%, #4fe08a 0%, #14964c 36%, #07592b 72%, #022a13 100%);
+  box-shadow:
+    0 3px 0 #022210,
+    0 6px 12px rgba(2, 30, 14, 0.5),
+    inset 0 2px 3px rgba(255, 255, 255, 0.58),
+    inset 0 -3px 5px rgba(0, 20, 9, 0.65);
+}
+
+/* 3D Glossy pill badge */
+.pill-3d-dark {
+  background: linear-gradient(180deg, #0d5c30 0%, #05361b 55%, #022210 100%);
+  box-shadow:
+    0 2px 0 #021a0c,
+    0 4px 8px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 244, 190, 0.45);
+}
+
+.pill-3d-gold {
+  background: linear-gradient(180deg, #fff1a8 0%, #f1c443 52%, #c99219 100%);
+  box-shadow:
+    0 2px 0 #8a5e08,
+    0 4px 8px rgba(96, 66, 12, 0.28),
+    inset 0 1.5px 0 rgba(255, 255, 240, 0.85);
+}
+
+.pill-3d-mint {
+  background: linear-gradient(180deg, #effce2 0%, #c1e69c 52%, #8ec168 100%);
+  box-shadow:
+    0 2px 0 #4f7e34,
+    0 4px 8px rgba(42, 78, 28, 0.24),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.9);
+}
+
+/* Subtle 3D float for hero emblem medallion */
+@keyframes emblem-3d-float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.emblem-3d-float {
+  animation: emblem-3d-float 4.6s ease-in-out infinite;
+}
+
+/* 3D Raised carved vertical divider inside bottom dock */
+.dock-divider-3d {
+  box-shadow: inset 1px 0 0 rgba(255, 236, 158, 0.16), -1px 0 0 rgba(2, 24, 12, 0.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .emblem-3d-float {
+    animation: none;
+  }
+  .card-3d-emerald,
+  .card-3d-cream {
+    transition: none;
+  }
+}
+
 /* Hide scrollbars for slick mobile touch experience */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
@@ -62,4 +331,262 @@
 .touch-pan-y {
   touch-action: pan-y;
 }
+
+/* Safe area insets for Android & iOS edge-to-edge screens with camera punch-holes/notches */
+:root {
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --sal: env(safe-area-inset-left, 0px);
+  --sar: env(safe-area-inset-right, 0px);
+}
+
+.safe-top-padding {
+  padding-top: max(0.5rem, env(safe-area-inset-top, 0px));
+}
+
+.safe-bottom-padding {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
+}
+
+/* ===== Splash Screen Cinematic Animations ===== */
+@keyframes splash-spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes splash-spin-reverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes splash-aura-pulse {
+  0%, 100% {
+    opacity: 0.28;
+    transform: translate(-50%, -50%) scale(0.95);
+  }
+  50% {
+    opacity: 0.52;
+    transform: translate(-50%, -50%) scale(1.08);
+  }
+}
+
+@keyframes splash-ripple {
+  0% {
+    opacity: 0.65;
+    transform: scale(0.76);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.58);
+  }
+}
+
+@keyframes splash-emblem-enter {
+  0% {
+    opacity: 0;
+    transform: scale(0.62) rotate(-8deg);
+    filter: blur(4px);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.04) rotate(0.8deg);
+    filter: blur(0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+    filter: blur(0);
+  }
+}
+
+@keyframes splash-emblem-float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes splash-sheen-sweep {
+  0% {
+    transform: translateX(-140%) skewX(-22deg);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.9;
+  }
+  55% {
+    opacity: 0.9;
+  }
+  75%, 100% {
+    transform: translateX(180%) skewX(-22deg);
+    opacity: 0;
+  }
+}
+
+@keyframes splash-text-reveal {
+  0% {
+    opacity: 0;
+    transform: translateY(14px);
+    filter: blur(3px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes splash-kicker-reveal {
+  0% {
+    opacity: 0;
+    letter-spacing: 0.65em;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    letter-spacing: 0.4em;
+    transform: translateY(0);
+  }
+}
+
+@keyframes splash-divider-expand {
+  0% {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+  100% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+@keyframes splash-mote-drift {
+  0% {
+    opacity: 0;
+    transform: translateY(20px) scale(0.5);
+  }
+  20% {
+    opacity: 0.85;
+  }
+  80% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-110px) scale(1.1);
+  }
+}
+
+@keyframes splash-frame-enter {
+  0% {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes splash-gold-text-shine {
+  0% {
+    background-position: -180% center;
+  }
+  100% {
+    background-position: 220% center;
+  }
+}
+
+.splash-spin-slow {
+  animation: splash-spin-slow 34s linear infinite;
+}
+
+.splash-spin-reverse {
+  animation: splash-spin-reverse 46s linear infinite;
+}
+
+.splash-aura-pulse {
+  animation: splash-aura-pulse 3.6s ease-in-out infinite;
+}
+
+.splash-ripple-1 {
+  animation: splash-ripple 2.8s cubic-bezier(0.16, 1, 0.3, 1) 0.35s infinite;
+}
+
+.splash-ripple-2 {
+  animation: splash-ripple 2.8s cubic-bezier(0.16, 1, 0.3, 1) 1.55s infinite;
+}
+
+.splash-emblem-enter {
+  animation: splash-emblem-enter 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.splash-emblem-float {
+  animation: splash-emblem-float 4.2s ease-in-out 0.95s infinite;
+}
+
+.splash-sheen {
+  animation: splash-sheen-sweep 3.2s cubic-bezier(0.4, 0, 0.2, 1) 0.65s infinite;
+}
+
+.splash-frame {
+  animation: splash-frame-enter 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.splash-text-reveal {
+  opacity: 0;
+  animation: splash-text-reveal 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.splash-kicker {
+  opacity: 0;
+  animation: splash-kicker-reveal 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.38s forwards;
+}
+
+.splash-divider {
+  opacity: 0;
+  animation: splash-divider-expand 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.98s forwards;
+}
+
+.splash-gold-shine {
+  background-image: linear-gradient(
+    110deg,
+    #f59e0b 0%,
+    #fde68a 30%,
+    #fffdf2 50%,
+    #fbbf24 70%,
+    #d97706 100%
+  );
+  background-size: 240% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation:
+    splash-text-reveal 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.72s forwards,
+    splash-gold-text-shine 3.4s linear 1.1s infinite;
+}
+
+.splash-mote {
+  animation: splash-mote-drift linear infinite;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -40px 0;
+  }
+  100% {
+    background-position: 40px 0;
+  }
+}
+
 

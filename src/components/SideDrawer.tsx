@@ -1,5 +1,5 @@
 import React from 'react';
-import { X, Home, BookOpen, Sparkles, BookMarked, Calendar, Hash, Mail, MapPin, ShieldCheck, ChevronRight } from 'lucide-react';
+import { X, Home, BookOpen, Sparkles, BookMarked, Calendar, Hash, Mail, MapPin, ShieldCheck, ChevronRight, Instagram, Youtube, Facebook, Music2, Volume2 } from 'lucide-react';
 import { ActiveTab } from '../types';
 import { MdsEmblem } from './MdsEmblem';
 import { PROFILE_INFO } from '../data/appData';
@@ -11,6 +11,9 @@ interface SideDrawerProps {
   onOpenTasbih: () => void;
   onOpenSplash?: () => void;
   onSelectMaulid?: () => void;
+  onSelectMaulidManuskrip?: () => void;
+  onSelectDibaiDigital?: () => void;
+  onSelectDibaiManuskrip?: () => void;
 }
 
 export const SideDrawer: React.FC<SideDrawerProps> = ({
@@ -20,6 +23,9 @@ export const SideDrawer: React.FC<SideDrawerProps> = ({
   onOpenTasbih,
   onOpenSplash,
   onSelectMaulid,
+  onSelectMaulidManuskrip,
+  onSelectDibaiDigital,
+  onSelectDibaiManuskrip,
 }) => {
   if (!isOpen) return null;
 
@@ -28,11 +34,11 @@ export const SideDrawer: React.FC<SideDrawerProps> = ({
       {/* Drawer Card */}
       <div className="w-[85%] max-w-[340px] h-full bg-white flex flex-col shadow-2xl overflow-y-auto no-scrollbar">
         {/* Top Drawer Header with Islamic Emerald Theme */}
-        <div className="relative p-5 bg-gradient-to-br from-[#06381e] via-[#09532e] to-[#0c6337] text-white">
+        <div className="relative px-5 pb-5 pt-[max(1.25rem,env(safe-area-inset-top))] bg-gradient-to-br from-[#06381e] via-[#09532e] to-[#0c6337] text-white">
           <button
             onClick={onClose}
             aria-label="Tutup Menu"
-            className="absolute top-4 right-4 w-8 h-8 rounded-full bg-black/20 text-white flex items-center justify-center active:bg-black/40"
+            className="absolute top-[max(1rem,env(safe-area-inset-top))] right-4 w-8 h-8 rounded-full bg-black/20 text-white flex items-center justify-center active:bg-black/40"
           >
             <X className="w-5 h-5" />
           </button>
@@ -110,6 +116,81 @@ export const SideDrawer: React.FC<SideDrawerProps> = ({
             </span>
           </button>
 
+          {/* Quick Submenu: Maulid Al-Barzanji Manuskrip Asli */}
+          <button
+            onClick={() => {
+              if (onSelectMaulidManuskrip) {
+                onSelectMaulidManuskrip();
+              } else {
+                onSelectTab('bacaan');
+              }
+              onClose();
+            }}
+            className="w-full flex items-center justify-between px-3 py-2 pl-6 rounded-xl bg-amber-50/80 hover:bg-amber-100 text-amber-950 font-semibold text-[11px] transition-colors border border-amber-300/60"
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <img
+                src="/assets/aistudio/1797603168886_fd16c87c.jpg"
+                alt="Manuskrip Barzanji"
+                className="w-5 h-5 rounded-md object-cover border border-amber-400/80 shrink-0"
+              />
+              <span className="truncate">Maulid Barzanji (Manuskrip Asli)</span>
+            </div>
+            <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-[#06381e] text-amber-300 font-medium shrink-0">
+              PDF
+            </span>
+          </button>
+
+          {/* Quick Submenu: Maulid Ad-Diba'i Digital */}
+          <button
+            onClick={() => {
+              if (onSelectDibaiDigital) {
+                onSelectDibaiDigital();
+              } else {
+                onSelectTab('bacaan');
+              }
+              onClose();
+            }}
+            className="w-full flex items-center justify-between px-3 py-2 pl-6 rounded-xl bg-emerald-50/70 hover:bg-emerald-100 text-emerald-900 font-semibold text-[11px] transition-colors border border-emerald-200/50"
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <img
+                src="/assets/aistudio/1797778211411_f7e45be4.png"
+                alt="Maulid Ad-Diba'i"
+                className="w-5 h-5 rounded-md object-contain bg-[#06381e] p-0.5 border border-emerald-400/50 shrink-0"
+              />
+              <span className="truncate">Maulid Ad-Diba’i (Teks Digital)</span>
+            </div>
+            <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-[#00897b] text-white font-medium shrink-0">
+              Digital
+            </span>
+          </button>
+
+          {/* Quick Submenu: Maulid Ad-Diba'i Manuskrip Asli */}
+          <button
+            onClick={() => {
+              if (onSelectDibaiManuskrip) {
+                onSelectDibaiManuskrip();
+              } else {
+                onSelectTab('bacaan');
+              }
+              onClose();
+            }}
+            className="w-full flex items-center justify-between px-3 py-2 pl-6 rounded-xl bg-amber-50/80 hover:bg-amber-100 text-amber-950 font-semibold text-[11px] transition-colors border border-amber-300/60"
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <img
+                src="/assets/aistudio/1797778211411_f7e45be4.png"
+                alt="Manuskrip Maulid Ad-Diba'i"
+                className="w-5 h-5 rounded-md object-contain bg-[#06381e] p-0.5 border border-amber-400/80 shrink-0"
+              />
+              <span className="truncate">Maulid Ad-Diba’i (Manuskrip Asli)</span>
+            </div>
+            <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-[#06381e] text-amber-300 font-medium shrink-0">
+              Mushaf
+            </span>
+          </button>
+
           <button
             onClick={() => {
               onSelectTab('tahlil');
@@ -133,7 +214,7 @@ export const SideDrawer: React.FC<SideDrawerProps> = ({
           >
             <div className="flex items-center gap-3">
               <BookMarked className="w-4 h-4 text-emerald-700" />
-              <span>Bedah Kitab</span>
+              <span>Kitab Kuning</span>
             </div>
             <ChevronRight className="w-3.5 h-3.5 text-stone-400" />
           </button>
@@ -169,6 +250,22 @@ export const SideDrawer: React.FC<SideDrawerProps> = ({
             </span>
           </button>
 
+          {/* Audio TTS Feature Indicator */}
+          <div className="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-emerald-50/70 text-emerald-950 text-xs border border-emerald-200/60 mt-1">
+            <div className="flex items-center gap-2.5">
+              <div className="w-7 h-7 rounded-lg bg-emerald-700 text-white flex items-center justify-center shrink-0">
+                <Volume2 className="w-4 h-4" />
+              </div>
+              <div>
+                <p className="font-bold text-[11px] leading-tight text-emerald-900">Audio Text-To-Speech</p>
+                <p className="text-[10px] text-emerald-700">Lafadz Arab, Latin, & Arti</p>
+              </div>
+            </div>
+            <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-emerald-700 text-white shadow-2xs">
+              Offline
+            </span>
+          </div>
+
           {/* Re-view Splash Screen */}
           {onOpenSplash && (
             <button
@@ -202,8 +299,90 @@ export const SideDrawer: React.FC<SideDrawerProps> = ({
           </div>
         </div>
 
+        {/* Media Sosial Resmi PAC Rawalumbu */}
+        <div className="p-4 border-b border-stone-200 bg-stone-50/70">
+          <div className="flex items-center justify-between mb-2.5">
+            <p className="text-[10px] font-extrabold text-stone-500 uppercase tracking-wider">
+              Media Sosial Resmi
+            </p>
+            <span className="text-[10px] font-mono font-bold text-emerald-700 bg-emerald-100/90 px-1.5 py-0.5 rounded border border-emerald-200/80">
+              @gpansor.rawalumbu
+            </span>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2">
+            {/* Instagram */}
+            <a
+              id="link-sosmed-instagram"
+              href="https://www.instagram.com/gpansor.rawalumbu/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-2 p-2 rounded-xl bg-white border border-rose-200/80 shadow-2xs hover:bg-rose-50/50 active:scale-95 transition-all text-stone-700"
+            >
+              <div className="w-6 h-6 rounded-lg bg-gradient-to-tr from-[#833ab4] via-[#fd1d1d] to-[#fcb045] flex items-center justify-center text-white shrink-0 shadow-2xs">
+                <Instagram className="w-3.5 h-3.5" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <span className="block text-[11px] font-bold text-stone-800 leading-tight">Instagram</span>
+                <span className="block text-[9px] text-stone-500 truncate font-mono">@gpansor.rawalumbu</span>
+              </div>
+            </a>
+
+            {/* YouTube */}
+            <a
+              id="link-sosmed-youtube"
+              href="https://www.youtube.com/@gpansor.rawalumbu"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-2 p-2 rounded-xl bg-white border border-red-200/80 shadow-2xs hover:bg-red-50/50 active:scale-95 transition-all text-stone-700"
+            >
+              <div className="w-6 h-6 rounded-lg bg-[#ff0000] flex items-center justify-center text-white shrink-0 shadow-2xs">
+                <Youtube className="w-3.5 h-3.5" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <span className="block text-[11px] font-bold text-stone-800 leading-tight">YouTube</span>
+                <span className="block text-[9px] text-stone-500 truncate font-mono">@gpansor.rawalumbu</span>
+              </div>
+            </a>
+
+            {/* Facebook */}
+            <a
+              id="link-sosmed-facebook"
+              href="https://www.facebook.com/gpansor.rawalumbu"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-2 p-2 rounded-xl bg-white border border-blue-200/80 shadow-2xs hover:bg-blue-50/50 active:scale-95 transition-all text-stone-700"
+            >
+              <div className="w-6 h-6 rounded-lg bg-[#1877F2] flex items-center justify-center text-white shrink-0 shadow-2xs">
+                <Facebook className="w-3.5 h-3.5" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <span className="block text-[11px] font-bold text-stone-800 leading-tight">Facebook</span>
+                <span className="block text-[9px] text-stone-500 truncate font-mono">@gpansor.rawalumbu</span>
+              </div>
+            </a>
+
+            {/* TikTok */}
+            <a
+              id="link-sosmed-tiktok"
+              href="https://www.tiktok.com/@gpansor.rawalumbu"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-2 p-2 rounded-xl bg-white border border-stone-300/80 shadow-2xs hover:bg-stone-100/60 active:scale-95 transition-all text-stone-700"
+            >
+              <div className="w-6 h-6 rounded-lg bg-black flex items-center justify-center text-white shrink-0 shadow-2xs">
+                <Music2 className="w-3.5 h-3.5" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <span className="block text-[11px] font-bold text-stone-800 leading-tight">TikTok</span>
+                <span className="block text-[9px] text-stone-500 truncate font-mono">@gpansor.rawalumbu</span>
+              </div>
+            </a>
+          </div>
+        </div>
+
         {/* About & Contact */}
-        <div className="p-4 mt-auto space-y-2.5 bg-stone-50 text-[11px] text-stone-600">
+        <div className="p-4 pb-[max(1rem,env(safe-area-inset-bottom))] mt-auto space-y-2.5 bg-stone-50 text-[11px] text-stone-600">
           <div className="flex items-center gap-2 text-[#09532e] font-bold">
             <ShieldCheck className="w-4 h-4" />
             <span>Pimpinan Anak Cabang GP Ansor</span>
@@ -220,7 +399,7 @@ export const SideDrawer: React.FC<SideDrawerProps> = ({
           </div>
 
           <p className="pt-2 text-[10px] text-stone-400 border-t border-stone-200 leading-normal">
-            Buku Saku Digital MDS Rijalul Ansor • Dioptimalkan untuk Smartphone Sony Xperia Z1 (1080×1920)
+            Buku Saku Digital MDS Rijalul Ansor • Tampilan Layar Penuh Adaptif (Semua Ukuran Layar HP)
           </p>
         </div>
       </div>

@@ -21,6 +21,9 @@ import {
 } from '../data/hadlorotIstighotsahData';
 import { PreferensiMembacaModal, ReadingPreferences } from './PreferensiMembacaModal';
 import { useReadingFullscreen } from '../context/ReadingFullscreenContext';
+import { useTextToSpeech, TtsTrackItem } from '../context/TextToSpeechContext';
+import { TtsCardButton } from './TtsCardButton';
+import { Play, Volume2 } from 'lucide-react';
 
 interface HadlorotReaderViewProps {
   onBack?: () => void;
@@ -46,6 +49,7 @@ export const HadlorotReaderView: React.FC<HadlorotReaderViewProps> = ({
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const { isFullScreen, toggleFullScreen, bindDoubleClick } = useReadingFullscreen();
+  const { isItemPlaying, playPlaylist, isSupported: isTtsSupported } = useTextToSpeech();
 
   // Persistent Reading Preferences
   const [prefs, setPrefs] = useState<ReadingPreferences>(() => {
@@ -151,13 +155,13 @@ export const HadlorotReaderView: React.FC<HadlorotReaderViewProps> = ({
   };
 
   return (
-    <div className="w-full min-h-screen bg-white text-gray-900 flex flex-col select-none pb-24">
+    <div className="w-full min-h-full bg-white text-gray-900 flex flex-col select-none pb-[calc(6rem+env(safe-area-inset-bottom))]">
       {/* 
         Top App Bar 
         Teal Color #00897b matching Screenshot_20260910-124905.png & Screenshot_20260910-103415.png
       */}
       <header className="sticky top-0 z-30 bg-[#00897b] text-white shadow-xs">
-        <div className="flex items-center justify-between px-3 py-2.5">
+        <div className="flex items-center justify-between px-3 sm:px-4 pt-[max(0.625rem,env(safe-area-inset-top))] pb-2.5">
           {/* Left: Back Button */}
           <button
             onClick={onBack}
@@ -304,12 +308,41 @@ export const HadlorotReaderView: React.FC<HadlorotReaderViewProps> = ({
         </button>
       </div>
 
+      {/* Audio Pembacaan Bar */}
+      {isTtsSupported && (
+        <div className="px-4 py-2 bg-emerald-50/80 border-b border-emerald-100 flex items-center justify-between text-xs">
+          <span className="text-[11px] font-semibold text-emerald-900 flex items-center gap-1.5">
+            <Volume2 className="w-3.5 h-3.5 text-emerald-700" />
+            <span>Audio TTS ({currentBagian.sections.length} Bacaan)</span>
+          </span>
+          <button
+            onClick={() => {
+              const playlist: TtsTrackItem[] = currentBagian.sections.map((s, sIdx) => ({
+                id: s.id,
+                title: s.title || `${currentBagian.shortTitle} #${sIdx + 1}`,
+                subtitle: currentBagian.shortTitle,
+                arabic: s.arabic,
+                latin: s.latin,
+                translation: s.translation,
+                repeat: s.repeat,
+              }));
+              playPlaylist(playlist, 0);
+            }}
+            className="px-2.5 py-1 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-bold flex items-center gap-1 shadow-2xs active:scale-95 transition-all"
+            title="Putar semua bacaan di bagian ini secara otomatis"
+          >
+            <Play className="w-3 h-3 fill-current" />
+            <span>Putar Semua</span>
+          </button>
+        </div>
+      )}
+
       {/* 
         Reading Verses List 
         White background with horizontal dividing lines exactly matching Screenshot 1 & 3
       */}
       <main
-        className="w-full bg-white divide-y divide-gray-200 touch-pan-y"
+        className="w-full max-w-3xl mx-auto bg-white divide-y divide-gray-200 touch-pan-y"
         {...bindDoubleClick({
           onSwipeLeft: handleNextBagian,
           onSwipeRight: handlePrevBagian,
@@ -319,39 +352,70 @@ export const HadlorotReaderView: React.FC<HadlorotReaderViewProps> = ({
           const isSectionBookmarked = bookmarkedIds.includes(section.id);
           const currentCount = tapCounts[section.id] || 0;
           const maxCount = section.counterMax;
+          const isCurrentPlaying = isItemPlaying(section.id);
+
+          const trackItem: TtsTrackItem = {
+            id: section.id,
+            title: section.title || `${currentBagian.shortTitle} - No. ${idx + 1}`,
+            subtitle: currentBagian.shortTitle,
+            arabic: section.arabic,
+            latin: section.latin,
+            translation: section.translation,
+            repeat: section.repeat,
+          };
+
+          const fullBagianPlaylist: TtsTrackItem[] = currentBagian.sections.map((s, sIdx) => ({
+            id: s.id,
+            title: s.title || `${currentBagian.shortTitle} #${sIdx + 1}`,
+            subtitle: currentBagian.shortTitle,
+            arabic: s.arabic,
+            latin: s.latin,
+            translation: s.translation,
+            repeat: s.repeat,
+          }));
 
           return (
             <article
               key={section.id}
-              className="py-4 px-4 sm:px-6 hover:bg-gray-50/40 transition-colors"
+              className={`py-4 px-4 sm:px-6 transition-all duration-200 ${
+                isCurrentPlaying
+                  ? 'bg-emerald-50/80 ring-2 ring-emerald-500/50 shadow-xs'
+                  : 'hover:bg-gray-50/40'
+              }`}
             >
-              {/* Optional Section Title/Subtitle */}
-              {section.title && (
-                <div className="mb-2.5 flex items-center justify-between text-xs text-teal-800 font-medium">
-                  <span className="font-semibold text-[11px] sm:text-xs text-gray-500 uppercase tracking-wide">
-                    {section.title}
-                  </span>
+              {/* Section Header with Title / Number and Audio + Bookmark actions */}
+              <div className="mb-2.5 flex items-center justify-between text-xs text-teal-800 font-medium">
+                <span className="font-semibold text-[11px] sm:text-xs text-gray-500 uppercase tracking-wide truncate max-w-[210px]">
+                  {section.title || `BACAAN #${idx + 1}`}
+                </span>
 
-                  <div className="flex items-center gap-1.5">
-                    {section.repeat && (
-                      <span className="text-[11px] px-2 py-0.5 rounded-full bg-teal-50 text-[#00796b] font-bold border border-teal-200/60 font-mono">
-                        {section.repeat}
-                      </span>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  {section.repeat && (
+                    <span className="text-[11px] px-2 py-0.5 rounded-full bg-teal-50 text-[#00796b] font-bold border border-teal-200/60 font-mono">
+                      {section.repeat}
+                    </span>
+                  )}
+
+                  {/* Per-card TTS Audio Trigger */}
+                  <TtsCardButton
+                    compact
+                    item={trackItem}
+                    playlist={fullBagianPlaylist}
+                  />
+
+                  <button
+                    onClick={(e) => toggleBookmark(section.id, e)}
+                    className="p-1 text-gray-300 hover:text-amber-500 transition-colors"
+                    title="Bookmark Doa"
+                  >
+                    {isSectionBookmarked ? (
+                      <BookmarkCheck className="w-4 h-4 text-amber-500 fill-amber-500" />
+                    ) : (
+                      <Bookmark className="w-4 h-4 text-gray-300" />
                     )}
-                    <button
-                      onClick={(e) => toggleBookmark(section.id, e)}
-                      className="p-1 text-gray-300 hover:text-amber-500 transition-colors"
-                      title="Bookmark Doa"
-                    >
-                      {isSectionBookmarked ? (
-                        <BookmarkCheck className="w-4 h-4 text-amber-500 fill-amber-500" />
-                      ) : (
-                        <Bookmark className="w-4 h-4 text-gray-300" />
-                      )}
-                    </button>
-                  </div>
+                  </button>
                 </div>
-              )}
+              </div>
 
               {/* 
                 Arabic Text 
@@ -438,7 +502,7 @@ export const HadlorotReaderView: React.FC<HadlorotReaderViewProps> = ({
       </main>
 
       {/* Bagian Navigation Controls (Scroll / Geser Kanan-Kiri) */}
-      <div className="mx-4 mt-6 p-4 rounded-2xl bg-teal-50/70 border border-teal-200/80 flex items-center justify-between gap-3 shadow-xs">
+      <div className="mx-4 md:mx-auto max-w-3xl mt-6 p-4 rounded-2xl bg-teal-50/70 border border-teal-200/80 flex items-center justify-between gap-3 shadow-xs">
         <button
           onClick={handlePrevBagian}
           disabled={activeBagianIdx === 0}
@@ -476,7 +540,7 @@ export const HadlorotReaderView: React.FC<HadlorotReaderViewProps> = ({
       </div>
 
       {/* Official Booklet Adab Notice */}
-      <div className="mx-4 my-2 p-3 bg-amber-50/80 border border-amber-200/80 rounded-xl text-center">
+      <div className="mx-4 md:mx-auto max-w-3xl my-2 p-3 bg-amber-50/80 border border-amber-200/80 rounded-xl text-center">
         <p className="text-[11px] font-bold tracking-wider text-amber-900 uppercase flex items-center justify-center gap-1.5">
           <span>📖</span>
           <span>{currentBagian.adabNotice || HADLOROT_ISTIGHOTSAH_META.adabNotice}</span>

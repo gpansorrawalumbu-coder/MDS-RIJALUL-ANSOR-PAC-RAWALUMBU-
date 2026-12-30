@@ -1,6 +1,10 @@
 import { BacaanItem, YasinVerse, TahlilSection, KitabItem, JadwalItem } from '../types';
 import { RISALAH_ASWAJA_KITAB } from './risalahAswajaData';
 import { FATHUL_QORIB_KITAB } from './fathulQoribData';
+import { TALIM_MUTAALLIM_KITAB } from './talimMutaallimData';
+import { SAFINATUN_NAJAH_KITAB } from './safinatunNajahData';
+import { BIDAYATUL_HIDAYAH_KITAB } from './bidayatulHidayahData';
+import { HUJJAH_ASWAJA_KITAB } from './hujjahAswajaData';
 
 export const BACAAN_MDS_DATA: BacaanItem[] = [
   {
@@ -425,51 +429,12 @@ export const TAHLIL_SECTIONS: TahlilSection[] = [
 ];
 
 export const BEDAH_KITAB_DATA: KitabItem[] = [
-  RISALAH_ASWAJA_KITAB,
+  HUJJAH_ASWAJA_KITAB,
+  BIDAYATUL_HIDAYAH_KITAB,
+  SAFINATUN_NAJAH_KITAB,
   FATHUL_QORIB_KITAB,
-  {
-    id: 'talim-mutaallim',
-    title: 'Kitab Ta\'limul Muta\'allim',
-    arabicTitle: 'تَعْلِيْمُ الْمُتَعَلِّمِ طَرِيْقَ التَّعَلُّمِ',
-    author: 'Al-Imam Az-Zarnuji',
-    category: 'Akhlak',
-    summary: 'Panduan adab menuntut ilmu, menghormati guru/kiai, tata cara bermajelis, dan keberkahan ilmu yang bermanfaat.',
-    chapters: [
-      {
-        title: 'Adab Mengagungkan Guru dan Ahli Ilmu',
-        summary: 'Kunci futuh dan berkahnya ilmu terletak pada ta\'dhim kepada guru.',
-        content: 'Diterangkan bahwa seorang murid tidak akan memperoleh ilmu dan tidak pula merasakan manfaatnya kecuali dengan mengagungkan ilmu itu sendiri, para ahlinya, dan menghormati gurunya.',
-        dalil: 'مَا وَصَلَ مَنْ وَصَلَ إِلَّا بِالْحُرْمَةِ - Tidaklah seseorang sampai pada derajat mulia kecuali dengan menjaga rasa hormat (adab).'
-      },
-      {
-        title: 'Ketekunan & Istiqomah Bermajelis',
-        summary: 'Keutamaan istiqomah dalam menghadiri majelis ilmu dan dzikir.',
-        content: 'Istiqomah lebih mulia dari seribu karomah. Menghadiri majelis dzikir Rijalul Ansor secara konsisten setiap pekan akan membersihkan noda hati dan mendatangkan ketenangan keluarga.'
-      }
-    ]
-  },
-  {
-    id: 'hujjah-amaliyah-nu',
-    title: 'Hujjah Amaliyah Tradisi NU & Ansor',
-    arabicTitle: 'حُجَّةُ أَهْلِ السُّنَّةِ فِي التَّقَالِيْدِ النَّهْضِيَّةِ',
-    author: 'Tim Bahtsul Masail Nahdlatul Ulama',
-    category: 'Aqidah',
-    summary: 'Kumpulan dalil-dalil shahih Al-Qur\'an dan As-Sunnah tentang Tahlilan, Ziarah Kubur, Tawassul, Maulid Nabi, dan Qunut Subuh.',
-    chapters: [
-      {
-        title: 'Dalil Sampainya Pahala Bacaan untuk Mayit',
-        summary: 'Kajian hadits dan ijma\' ulama tentang kirim doa dan tahlil.',
-        content: 'Imam Ahmad bin Hanbal, Imam Syafi\'i, dan jumhur ulama sepakat bahwa sedekah, doa, dan bacaan Al-Qur\'an yang dihadiahkan kepada orang yang telah wafat akan sampai pahalanya dan meringankan kuburnya.',
-        dalil: 'اقْرَءُوا عَلَى مَوْتَاكُمْ يس - Bacakanlah surat Yasin kepada orang-orang yang meninggal di antara kalian (HR. Abu Dawud).'
-      },
-      {
-        title: 'Dalil Keutamaan Bersholawat dengan Suara Merdu & Bersama',
-        summary: 'Landasan majelis dzikir bersuara dan berkumpul dalam kebaikan.',
-        content: 'Rasulullah SAW bersabda bahwa ketika sekelompok kaum berkumpul mengingat Allah, malaikat akan menaungi mereka dengan sayapnya dan rahmat dilimpahkan atas mereka.',
-        dalil: 'إِذَا مَرَرْتُمْ بِرِيَاضِ الْجَنَّةِ فَارْتَعُوا، قَالُوا: وَمَا رِيَاضُ الْجَنَّةِ؟ قَالَ: حِلَقُ الذِّكْرِ'
-      }
-    ]
-  },
+  TALIM_MUTAALLIM_KITAB,
+  RISALAH_ASWAJA_KITAB,
   {
     id: 'kitab-maulid-al-barzanji',
     title: "Kitab Maulid Al-Barzanji ('Iqd Al-Jauhar)",
@@ -508,6 +473,39 @@ export const PROFILE_INFO = {
   organisasi: 'Pimpinan Anak Cabang Gerakan Pemuda Ansor Kecamatan Rawalumbu',
   kota: 'Kota Bekasi, Jawa Barat',
   email: 'gpansor.rawalumbu@gmail.com',
+  mediaSosial: {
+    handle: '@gpansor.rawalumbu',
+    items: [
+      {
+        platform: 'Instagram',
+        handle: '@gpansor.rawalumbu',
+        url: 'https://www.instagram.com/gpansor.rawalumbu/',
+        color: 'from-[#833ab4] via-[#fd1d1d] to-[#fcb045]',
+        badgeBg: 'bg-rose-50 text-rose-700 border-rose-200'
+      },
+      {
+        platform: 'YouTube',
+        handle: '@gpansor.rawalumbu',
+        url: 'https://www.youtube.com/@gpansor.rawalumbu',
+        color: 'from-[#ff0000] to-[#cc0000]',
+        badgeBg: 'bg-red-50 text-red-700 border-red-200'
+      },
+      {
+        platform: 'Facebook',
+        handle: '@gpansor.rawalumbu',
+        url: 'https://www.facebook.com/gpansor.rawalumbu',
+        color: 'from-[#1877F2] to-[#0d5ac1]',
+        badgeBg: 'bg-blue-50 text-blue-700 border-blue-200'
+      },
+      {
+        platform: 'TikTok',
+        handle: '@gpansor.rawalumbu',
+        url: 'https://www.tiktok.com/@gpansor.rawalumbu',
+        color: 'from-stone-900 to-black',
+        badgeBg: 'bg-stone-100 text-stone-900 border-stone-300'
+      }
+    ]
+  },
   visi: 'Membentengi tradisi Ahlussunnah Wal Jama\'ah An-Nahdliyyah, memperkuat keilmuan, dan mengokohkan persatuan pemuda menjaga NKRI.',
   ranting: [
     'Pimpinan Ranting GP Ansor Bojong Rawalumbu',

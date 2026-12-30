@@ -14,6 +14,9 @@ import {
   Video as VideoIcon,
   Download,
   Instagram,
+  Youtube,
+  Facebook,
+  Music2,
   MessageCircle,
   Sparkles,
   X,
@@ -103,9 +106,11 @@ export const JadwalMdsView: React.FC<JadwalMdsViewProps> = ({ onBack }) => {
       `👤 *Khodim / Penceramah:* ${item.khodim}\n` +
       (item.notes ? `📝 *Catatan / Agenda:* ${item.notes}\n` : '') +
       `═════════════════════════\n` +
-      `📲 *Media Sosial Resmi PAC GP Ansor Rawalumbu:*\n` +
-      `Instagram: @gpansor.rawalumbu\n` +
-      `https://instagram.com/gpansor.rawalumbu\n\n` +
+      `📲 *Akun Resmi Media Sosial PAC GP Ansor Rawalumbu (@gpansor.rawalumbu):*\n` +
+      `• Instagram: https://instagram.com/gpansor.rawalumbu\n` +
+      `• YouTube: https://youtube.com/@gpansor.rawalumbu\n` +
+      `• Facebook: https://facebook.com/gpansor.rawalumbu\n` +
+      `• TikTok: https://tiktok.com/@gpansor.rawalumbu\n\n` +
       `_Mari hadiri dan syiarkan bersama untuk menghidupkan tradisi amaliyah Ahlussunnah Wal Jama'ah An-Nahdliyyah._\n\n` +
       `#MDSRijalulAnsor #PACGPAnsorRawalumbu #RawalumbuBerdzikir #GPAnsorRawalumbu`
     );
@@ -208,17 +213,17 @@ export const JadwalMdsView: React.FC<JadwalMdsViewProps> = ({ onBack }) => {
   });
 
   return (
-    <div className="w-full min-h-screen bg-stone-50 pb-28 text-slate-800 relative">
+    <div className="w-full min-h-full bg-stone-50 pb-[calc(6.5rem+env(safe-area-inset-bottom))] text-slate-800 relative">
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 bg-stone-900/95 text-white text-xs px-4 py-2.5 rounded-full shadow-xl border border-stone-700 flex items-center gap-2 animate-fadeIn pointer-events-none">
+        <div className="fixed top-[max(1rem,env(safe-area-inset-top))] left-1/2 -translate-x-1/2 z-50 bg-stone-900/95 text-white text-xs px-4 py-2.5 rounded-full shadow-xl border border-stone-700 flex items-center gap-2 animate-fadeIn pointer-events-none">
           <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
           <span>{toastMessage}</span>
         </div>
       )}
 
       {/* Top Header */}
-      <header className="sticky top-0 z-30 bg-[#09532e] text-white shadow-md px-4 py-3 flex items-center justify-between">
+      <header className="sticky top-0 z-30 bg-[#09532e] text-white shadow-md px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 flex items-center justify-between">
         <button
           onClick={onBack}
           className="flex items-center gap-1.5 py-1 px-2.5 rounded-lg bg-white/10 active:bg-white/20 text-xs font-semibold transition-colors"
@@ -249,23 +254,65 @@ export const JadwalMdsView: React.FC<JadwalMdsViewProps> = ({ onBack }) => {
               <Sparkles className="w-3 h-3" />
               <span>Agenda Majelis Dzikir & Sholawat</span>
             </span>
-            <a
-              href="https://www.instagram.com/gpansor.rawalumbu/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/15 hover:bg-white/25 text-[10px] text-emerald-200 font-semibold transition-colors"
-            >
-              <Instagram className="w-3 h-3" />
-              <span>@gpansor.rawalumbu</span>
-            </a>
+            <span className="text-[10px] text-emerald-200 font-mono font-semibold">
+              @gpansor.rawalumbu
+            </span>
           </div>
 
           <h2 className="text-base sm:text-lg font-bold font-display mt-0.5">
             PAC GP Ansor Rawalumbu
           </h2>
           <p className="text-xs text-emerald-100/90 mt-1 leading-relaxed">
-            Daftar kegiatan majelis dzikir & sholawat. Tambahkan pamflet atau video dari galeri HP dan publikasikan ke grup WhatsApp serta Instagram resmi.
+            Daftar kegiatan majelis dzikir & sholawat. Tambahkan pamflet atau video dari galeri HP dan publikasikan ke grup WhatsApp serta media sosial resmi (@gpansor.rawalumbu).
           </p>
+
+          {/* Official Social Media Chips */}
+          <div className="mt-2.5 pt-2 border-t border-white/10 flex items-center gap-1.5 flex-wrap">
+            <span className="text-[10px] font-medium text-emerald-200/90 mr-0.5">Medsos:</span>
+            <a
+              id="jadwal-link-ig"
+              href="https://www.instagram.com/gpansor.rawalumbu/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/15 hover:bg-white/25 text-[10px] text-white font-medium transition-colors"
+            >
+              <Instagram className="w-3 h-3 text-rose-300" />
+              <span>Instagram</span>
+            </a>
+
+            <a
+              id="jadwal-link-yt"
+              href="https://www.youtube.com/@gpansor.rawalumbu"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/15 hover:bg-white/25 text-[10px] text-white font-medium transition-colors"
+            >
+              <Youtube className="w-3 h-3 text-red-400" />
+              <span>YouTube</span>
+            </a>
+
+            <a
+              id="jadwal-link-fb"
+              href="https://www.facebook.com/gpansor.rawalumbu"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/15 hover:bg-white/25 text-[10px] text-white font-medium transition-colors"
+            >
+              <Facebook className="w-3 h-3 text-blue-300" />
+              <span>Facebook</span>
+            </a>
+
+            <a
+              id="jadwal-link-tt"
+              href="https://www.tiktok.com/@gpansor.rawalumbu"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/15 hover:bg-white/25 text-[10px] text-white font-medium transition-colors"
+            >
+              <Music2 className="w-3 h-3 text-stone-200" />
+              <span>TikTok</span>
+            </a>
+          </div>
         </div>
       </div>
 
@@ -293,7 +340,7 @@ export const JadwalMdsView: React.FC<JadwalMdsViewProps> = ({ onBack }) => {
       </div>
 
       {/* Main Schedule Content */}
-      <div className="p-4 space-y-4">
+      <div className="p-4 max-w-3xl mx-auto space-y-4">
         {isLoading ? (
           <div className="py-16 flex flex-col items-center justify-center text-stone-500 gap-3">
             <div className="w-7 h-7 border-2 border-emerald-600 border-t-transparent rounded-full animate-spin" />
@@ -553,7 +600,7 @@ export const JadwalMdsView: React.FC<JadwalMdsViewProps> = ({ onBack }) => {
       {/* Floating Add Schedule Action Button (FAB) */}
       <button
         onClick={() => setIsAddModalOpen(true)}
-        className="fixed bottom-20 right-4 z-40 p-3.5 rounded-full bg-gradient-to-tr from-[#09532e] via-[#0d6e3e] to-emerald-500 text-white shadow-xl shadow-emerald-950/40 active:scale-90 transition-transform flex items-center justify-center border-2 border-amber-300/60"
+        className="fixed bottom-[calc(5.65rem+env(safe-area-inset-bottom))] right-4 z-40 p-3.5 rounded-full bg-gradient-to-tr from-[#09532e] via-[#0d6e3e] to-emerald-500 text-white shadow-xl shadow-emerald-950/40 active:scale-90 transition-transform flex items-center justify-center border-2 border-amber-300/60"
         title="Tambah Jadwal MDS"
         aria-label="Tambah Jadwal MDS"
       >

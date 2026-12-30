@@ -14,6 +14,12 @@ import {
 import { HADLOROT_BAGIAN_DATA, HADLOROT_ISTIGHOTSAH_META } from '../data/hadlorotIstighotsahData';
 import { HadlorotReaderView } from './HadlorotReaderView';
 import { MaulidBarzanjiNuView } from './MaulidBarzanjiNuView';
+import { MaulidBarzanjiManuskripView } from './MaulidBarzanjiManuskripView';
+import { MaulidDibaiDigitalView } from './MaulidDibaiDigitalView';
+import { MaulidDibaiManuskripView } from './MaulidDibaiManuskripView';
+import { MANUSCRIPT_META } from '../data/barzanjiManuskripData';
+import { DIBAI_MANUSCRIPT_META } from '../data/dibaiManuskripData';
+import { DIBAI_DIGITAL_CHAPTERS, DIBAI_DIGITAL_META } from '../data/dibaiDigitalData';
 
 interface BacaanMdsViewProps {
   onBack?: () => void;
@@ -35,6 +41,9 @@ interface BacaanCardMeta {
   sectionCount: number;
   badge: string;
   highlightNotes: string[];
+  coverImage?: string;
+  isCoverTransparent?: boolean;
+  unitLabel?: string;
 }
 
 const BACAAN_LIST_ITEMS: BacaanCardMeta[] = [
@@ -117,12 +126,69 @@ const BACAAN_LIST_ITEMS: BacaanCardMeta[] = [
     sectionCount: 20,
     badge: 'NU Online (20 Bab)',
     highlightNotes: ['Layout NU Online Asli', '20 Bab & Mahallul Qiyam', 'Navigasi Bab & Ukuran Font']
+  },
+  {
+    id: 'bagian-6',
+    index: 5,
+    numberStr: '06',
+    category: 'Maulid',
+    arabicTitle: 'مَوْلِدُ الْبَرْزَنْجِيْ نَثْرًا (النُّسْخَةُ الْأَصْلِيَّةُ)',
+    title: 'Maulid Al-Barzanji (Versi Manuskrip Asli)',
+    subtitle: 'Scan Kitab Cetak Asli PDF Lengkap (41 Halaman)',
+    author: "As-Sayyid Ja'far bin Hasan bin Abdul Karim Al-Barzanji",
+    sanadSource: 'Manuskrip Kitab Maulid Al-Barzanji (PDF Offline)',
+    summary:
+      "Naskah scan asli kitab cetak lengkap 41 halaman: Pembuka Maulid Ad-Diba’i (hlm. ٢–٥ & ٣٨) serta teks penuh Maulid Al-Barzanji Natsran (hlm. ٣٩–٧٤) hingga doa penutup. Dilengkapi mode 1 halaman, gulir penuh, zoom, tema sepia/malam, dan penanda halaman.",
+    sectionCount: MANUSCRIPT_META.totalPages,
+    badge: 'Manuskrip Asli (41 Hlm)',
+    highlightNotes: ['Scan PDF Asli (Offline)', 'Mode Halaman & Gulir', 'Zoom, Sepia & Penanda'],
+    coverImage: MANUSCRIPT_META.coverImage,
+    unitLabel: 'Halaman',
+  },
+  {
+    id: 'bagian-7',
+    index: 6,
+    numberStr: '07',
+    category: 'Maulid',
+    arabicTitle: 'مَوْلِدُ الدِّيْبَعِيِّ (النُّسْخَةُ الرَّقْمِيَّةُ)',
+    title: "Maulid Ad-Diba’i (Versi Teks Digital)",
+    subtitle: 'Arab Berharakat, Latin, Arti & Audio TTS (14 Bagian)',
+    author: "Al-Imam Al-Jalil Abdurrahman Ad-Diba’i",
+    sanadSource: "Kitab Majmu‘ah Al-Mawalid — Salsabil Indonesia",
+    summary:
+      "Versi teks digital jernih Maulid Ad-Diba’i lengkap mulai Sholawat Pembuka (Yâ Rabbi Shalli & Yâ Rasûlallâh), Alhamdulillâhil Qawiyyil Ghâlib, Dua Hadits, Kelahiran & Mahallul Qiyam, hingga Doa Penutup dengan tombol pintasan menuju scan kitab asli.",
+    sectionCount: DIBAI_DIGITAL_CHAPTERS.length,
+    badge: 'Teks Digital (14 Bab)',
+    highlightNotes: ['Arab, Latin & Terjemahan', 'Audio TTS & Pengaturan Font', 'Tautan Scan Asli'],
+    coverImage: DIBAI_DIGITAL_META.coverImage,
+    isCoverTransparent: true,
+    unitLabel: 'Bagian',
+  },
+  {
+    id: 'bagian-8',
+    index: 7,
+    numberStr: '08',
+    category: 'Maulid',
+    arabicTitle: 'مَوْلِدُ الدِّيْبَعِيِّ (النُّسْخَةُ الْأَصْلِيَّةُ)',
+    title: "Maulid Ad-Diba’i (Versi Manuskrip Asli)",
+    subtitle: 'Scan Kitab Cetak Asli PDF & Efek Buka Mushaf (38 Hlm)',
+    author: "Al-Imam Al-Jalil Abdurrahman Ad-Diba’i",
+    sanadSource: 'Kitab Majmu‘ah Al-Mawalid — Salsabil Indonesia (PDF Offline)',
+    summary:
+      "Seluruh 38 halaman pindaian kitab cetak asli Majmu‘ah Al-Mawalid dengan efek geser kanan/kiri membuka mushaf 3D: Sholawat Pembuka (hlm. ٢–٤), inti Maulid Ad-Diba’i & Mahallul Qiyam (hlm. ٥–٣٣), Doa Penutup (hlm. ٣٤–٣٧), dan Thala‘al Badru (hlm. ٣٨).",
+    sectionCount: DIBAI_MANUSCRIPT_META.totalPages,
+    badge: 'Manuskrip Mushaf (38 Hlm)',
+    highlightNotes: ['Efek Membuka Mushaf 3D', '38 Hlm Scan PDF Offline', 'Zoom, Sepia & Penanda'],
+    coverImage: DIBAI_MANUSCRIPT_META.coverImage,
+    isCoverTransparent: true,
+    unitLabel: 'Halaman',
   }
 ];
 
 export const BacaanMdsView: React.FC<BacaanMdsViewProps> = ({ onBack, onOpenDrawer, initialBagianIdx = null }) => {
   // If user selected a specific reading, open the direct reader
   const [selectedBagianIdx, setSelectedBagianIdx] = useState<number | null>(initialBagianIdx);
+  const [dibaiJumpPage, setDibaiJumpPage] = useState<number | null>(null);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [activeCategory, setActiveCategory] = useState<'Semua' | 'Hadlorot' | 'Istighotsah' | 'Rotib' | 'Maulid'>('Semua');
   const [isInfoModalOpen, setIsInfoModalOpen] = useState<boolean>(false);
@@ -133,6 +199,39 @@ export const BacaanMdsView: React.FC<BacaanMdsViewProps> = ({ onBack, onOpenDraw
       return (
         <MaulidBarzanjiNuView
           onBack={() => setSelectedBagianIdx(null)}
+        />
+      );
+    }
+    if (selectedBagianIdx === 5) {
+      return (
+        <MaulidBarzanjiManuskripView
+          onBack={() => setSelectedBagianIdx(null)}
+        />
+      );
+    }
+    if (selectedBagianIdx === 6) {
+      return (
+        <MaulidDibaiDigitalView
+          onBack={() => setSelectedBagianIdx(null)}
+          onOpenManuscript={(page) => {
+            setDibaiJumpPage(page ?? 2);
+            setSelectedBagianIdx(7);
+          }}
+        />
+      );
+    }
+    if (selectedBagianIdx === 7) {
+      return (
+        <MaulidDibaiManuskripView
+          initialPage={dibaiJumpPage}
+          onBack={() => {
+            setDibaiJumpPage(null);
+            setSelectedBagianIdx(null);
+          }}
+          onSwitchToDigital={() => {
+            setDibaiJumpPage(null);
+            setSelectedBagianIdx(6);
+          }}
         />
       );
     }
@@ -161,13 +260,13 @@ export const BacaanMdsView: React.FC<BacaanMdsViewProps> = ({ onBack, onOpenDraw
   });
 
   return (
-    <div className="w-full min-h-screen bg-[#faf6ed] text-[#2c2720] flex flex-col font-sans pb-28">
+    <div className="w-full min-h-full bg-[#faf6ed] text-[#2c2720] flex flex-col font-sans pb-[calc(6.5rem+env(safe-area-inset-bottom))]">
       {/* 
         Header Banner Simpel Warna Hijau Tosca
         Hex #00897b with clean minimal elevation
       */}
       <header className="sticky top-0 z-30 bg-[#00897b] text-white shadow-md">
-        <div className="flex items-center justify-between px-4 py-3">
+        <div className="flex items-center justify-between px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3">
           {/* Left Action: Hamburger Menu / Back */}
           <div className="flex items-center gap-2">
             {onOpenDrawer ? (
@@ -227,7 +326,7 @@ export const BacaanMdsView: React.FC<BacaanMdsViewProps> = ({ onBack, onOpenDraw
       </header>
 
       {/* Main Vintage Ivory Paper Content Area */}
-      <main className="flex-1 w-full px-4 pt-4 space-y-4 max-w-md mx-auto">
+      <main className="flex-1 w-full px-4 sm:px-6 pt-4 space-y-4 max-w-3xl mx-auto">
         {/* Search & Filter Bar (Styled in Vintage Paper Aesthetics) */}
         <div className="space-y-2.5">
           {/* Vintage Search Input */}
@@ -315,30 +414,48 @@ export const BacaanMdsView: React.FC<BacaanMdsViewProps> = ({ onBack, onOpenDraw
                   </div>
 
                   <span className="text-[10px] font-mono text-[#8d7f6b] bg-[#f8f4eb] px-2 py-0.5 rounded-full border border-[#e4d9c7]">
-                    {item.sectionCount} Rangkaian
+                    {item.sectionCount} {item.unitLabel || (item.coverImage ? 'Halaman' : 'Rangkaian')}
                   </span>
                 </div>
 
-                {/* Middle: Arabic Title & Indonesian Title */}
-                <div className="pt-2.5 pb-1 pl-2 space-y-1">
-                  {/* Arabic Calligraphy Header */}
-                  <div
-                    dir="rtl"
-                    className="font-serif text-lg leading-relaxed text-[#1e4d3b] group-hover:text-[#00897b] transition-colors font-bold"
-                    style={{ fontFamily: "'Scheherazade New', 'Amiri', serif" }}
-                  >
-                    {item.arabicTitle}
+                {/* Middle: Optional Cover Thumbnail + Arabic Title & Indonesian Title */}
+                <div className={`pt-2.5 pb-1 pl-2 ${item.coverImage ? 'flex items-center gap-3' : 'space-y-1'}`}>
+                  {item.coverImage && (
+                    <div
+                      className={`w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden shrink-0 border-2 border-amber-400/70 shadow-md ${
+                        item.isCoverTransparent
+                          ? 'bg-[radial-gradient(circle,#0d6033_0%,#042213_100%)] p-1 flex items-center justify-center'
+                          : 'bg-[#06381e]'
+                      }`}
+                    >
+                      <img
+                        src={item.coverImage}
+                        alt={item.title}
+                        className={`w-full h-full ${item.isCoverTransparent ? 'object-contain' : 'object-cover'}`}
+                        referrerPolicy="no-referrer"
+                      />
+                    </div>
+                  )}
+                  <div className="min-w-0 flex-1 space-y-1">
+                    {/* Arabic Calligraphy Header */}
+                    <div
+                      dir="rtl"
+                      className="font-serif text-lg leading-relaxed text-[#1e4d3b] group-hover:text-[#00897b] transition-colors font-bold"
+                      style={{ fontFamily: "'Scheherazade New', 'Amiri', serif" }}
+                    >
+                      {item.arabicTitle}
+                    </div>
+
+                    {/* Indonesian Title */}
+                    <h3 className="font-bold text-sm text-[#27221b] group-hover:text-[#00897b] transition-colors flex items-center justify-between">
+                      <span>{item.title}</span>
+                    </h3>
+
+                    {/* Subtitle */}
+                    <p className="text-[11px] font-medium text-[#7a6d59]">
+                      {item.subtitle}
+                    </p>
                   </div>
-
-                  {/* Indonesian Title */}
-                  <h3 className="font-bold text-sm text-[#27221b] group-hover:text-[#00897b] transition-colors flex items-center justify-between">
-                    <span>{item.title}</span>
-                  </h3>
-
-                  {/* Subtitle */}
-                  <p className="text-[11px] font-medium text-[#7a6d59]">
-                    {item.subtitle}
-                  </p>
                 </div>
 
                 {/* Summary Description */}
@@ -420,7 +537,7 @@ export const BacaanMdsView: React.FC<BacaanMdsViewProps> = ({ onBack, onOpenDraw
 
               <div className="space-y-2">
                 <p className="font-bold text-[#2a241b]">
-                  Lima Kitab Utama Bacaan Majelis:
+                  Delapan Kitab Utama Bacaan Majelis:
                 </p>
                 <ul className="space-y-1.5 text-[11.5px]">
                   <li className="flex items-start gap-1.5">
@@ -450,7 +567,25 @@ export const BacaanMdsView: React.FC<BacaanMdsViewProps> = ({ onBack, onOpenDraw
                   <li className="flex items-start gap-1.5">
                     <CheckCircle2 className="w-3.5 h-3.5 text-[#00897b] shrink-0 mt-0.5" />
                     <span>
-                      <strong>Bagian 5: Maulid Al-Barzanji</strong> — Syaikh Ja'far Al-Barzanji (Teks Lengkap 6 Bab & Mahalul Qiyam).
+                      <strong>Bagian 5: Maulid Al-Barzanji (Versi NU Online)</strong> — Syaikh Ja'far Al-Barzanji (20 Bab & Mahallul Qiyam).
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-1.5">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-[#00897b] shrink-0 mt-0.5" />
+                    <span>
+                      <strong>Bagian 6: Maulid Al-Barzanji (Versi Manuskrip Asli)</strong> — Scan PDF kitab cetak asli lengkap 41 halaman (efek membuka mushaf 3D).
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-1.5">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-[#00897b] shrink-0 mt-0.5" />
+                    <span>
+                      <strong>Bagian 7: Maulid Ad-Diba’i (Versi Teks Digital)</strong> — Imam Abdurrahman Ad-Diba’i (14 bagian: Arab, Latin, Arti & TTS).
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-1.5">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-[#00897b] shrink-0 mt-0.5" />
+                    <span>
+                      <strong>Bagian 8: Maulid Ad-Diba’i (Versi Manuskrip Asli)</strong> — Scan PDF kitab Majmu‘ah Al-Mawalid lengkap 38 halaman (efek membuka mushaf 3D).
                     </span>
                   </li>
                 </ul>

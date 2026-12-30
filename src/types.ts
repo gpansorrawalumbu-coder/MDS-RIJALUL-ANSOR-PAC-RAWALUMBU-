@@ -1,4 +1,4 @@
-export type ActiveTab = 'beranda' | 'bacaan' | 'tahlil' | 'kitab' | 'jadwal';
+export type ActiveTab = 'beranda' | 'bacaan' | 'tahlil' | 'kitab' | 'jadwal' | 'pengaturan';
 
 export interface BacaanItem {
   id: string;

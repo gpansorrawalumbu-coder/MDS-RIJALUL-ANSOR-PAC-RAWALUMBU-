@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { ArrowLeft, Search, ChevronRight, ChevronLeft, Info, X, Sliders, Type, Check } from 'lucide-react';
+import { ArrowLeft, Search, ChevronRight, ChevronLeft, Info, X, Sliders, Type, Check, Volume2, Play } from 'lucide-react';
 import { BARZANJI_NU_ONLINE_DATA, BarzanjiNuChapter } from '../data/barzanjiNuOnlineData';
+import { useTextToSpeech, TtsTrackItem } from '../context/TextToSpeechContext';
+import { TtsCardButton } from './TtsCardButton';
 
 interface MaulidBarzanjiNuViewProps {
   onBack: () => void;
@@ -27,6 +29,8 @@ export const MaulidBarzanjiNuView: React.FC<MaulidBarzanjiNuViewProps> = ({ onBa
   const [arabicFontFamily, setArabicFontFamily] = useState<string>(() => {
     return localStorage.getItem('mds_nu_barzanji_font_family') || 'amiri';
   });
+
+  const { isItemPlaying, playPlaylist, isSupported: isTtsSupported } = useTextToSpeech();
 
   // Modals
   const [isFontModalOpen, setIsFontModalOpen] = useState(false);
@@ -99,14 +103,14 @@ export const MaulidBarzanjiNuView: React.FC<MaulidBarzanjiNuViewProps> = ({ onBa
   };
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] text-stone-900 flex flex-col font-sans select-text">
+    <div className="min-h-full bg-[#f8fafc] text-stone-900 flex flex-col font-sans select-text">
       {/* ========================================================
           SCREEN 1: DAFTAR BAB (TOC) — Identical to Screenshot 1
           ======================================================== */}
       {activeChapterIndex === null ? (
-        <div className="flex-1 flex flex-col bg-white">
+        <div className="flex-1 flex flex-col bg-white pb-[calc(6.5rem+env(safe-area-inset-bottom))]">
           {/* Top Header - Authentic NU Online Teal #008b76 */}
-          <header className="sticky top-0 z-30 bg-[#008b76] px-4 py-3.5 flex items-center gap-3 shadow-sm">
+          <header className="sticky top-0 z-30 bg-[#008b76] px-4 pt-[max(0.875rem,env(safe-area-inset-top))] pb-3.5 flex items-center gap-3 shadow-sm">
             <button
               id="btn-back-nu-barzanji-toc"
               onClick={onBack}
@@ -195,90 +199,92 @@ export const MaulidBarzanjiNuView: React.FC<MaulidBarzanjiNuViewProps> = ({ onBa
         /* ========================================================
            SCREEN 2: READER VIEW — Identical to Screenshot 2
            ======================================================== */
-        <div className="flex-1 flex flex-col bg-white">
-          {/* Header - Authentic NU Online Teal #008b76 */}
-          <header className="sticky top-0 z-30 bg-[#008b76] px-4 py-3 flex items-center justify-between shadow-xs">
-            {/* Back to Daftar Bab */}
-            <button
-              id="btn-back-to-toc"
-              onClick={() => setActiveChapterIndex(null)}
-              className="p-1 rounded-full hover:bg-white/15 text-white transition-colors cursor-pointer flex items-center gap-1.5"
-              title="Kembali ke Daftar Bab"
-            >
-              <ArrowLeft className="w-5 h-5 stroke-[2.2]" />
-            </button>
-
-            {/* Right Action Icons: Info & aA Font Settings */}
-            <div className="flex items-center gap-3">
+        <div className="flex-1 flex flex-col bg-white pb-[calc(6rem+env(safe-area-inset-bottom))]">
+          {/* Unified Sticky Top Header & Chapter Switcher */}
+          <div className="sticky top-0 z-30 shadow-xs">
+            <header className="bg-[#008b76] px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 flex items-center justify-between">
+              {/* Back to Daftar Bab */}
               <button
-                id="btn-open-info-modal"
-                onClick={() => setIsInfoModalOpen(true)}
-                className="p-1 rounded-full hover:bg-white/15 text-white transition-colors cursor-pointer"
-                title="Info Kitab & Sanad"
+                id="btn-back-to-toc"
+                onClick={() => setActiveChapterIndex(null)}
+                className="p-1 rounded-full hover:bg-white/15 text-white transition-colors cursor-pointer flex items-center gap-1.5"
+                title="Kembali ke Daftar Bab"
               >
-                <Info className="w-5 h-5 stroke-[2]" />
+                <ArrowLeft className="w-5 h-5 stroke-[2.2]" />
               </button>
 
+              {/* Right Action Icons: Info & aA Font Settings */}
+              <div className="flex items-center gap-3">
+                <button
+                  id="btn-open-info-modal"
+                  onClick={() => setIsInfoModalOpen(true)}
+                  className="p-1 rounded-full hover:bg-white/15 text-white transition-colors cursor-pointer"
+                  title="Info Kitab & Sanad"
+                >
+                  <Info className="w-5 h-5 stroke-[2]" />
+                </button>
+
+                <button
+                  id="btn-open-font-modal"
+                  onClick={() => setIsFontModalOpen(true)}
+                  className="text-white font-semibold text-base px-2 py-0.5 rounded-md hover:bg-white/15 transition-colors cursor-pointer flex items-center justify-center tracking-tight"
+                  title="Pengaturan Ukuran Font & Terjemahan"
+                >
+                  aA
+                </button>
+              </div>
+            </header>
+
+            {/* Subheader / Chapter Switcher */}
+            <div className="bg-white border-b border-stone-200 px-4 py-2.5 flex items-center justify-between">
+              {/* Prev Chapter Arrow */}
               <button
-                id="btn-open-font-modal"
-                onClick={() => setIsFontModalOpen(true)}
-                className="text-white font-semibold text-base px-2 py-0.5 rounded-md hover:bg-white/15 transition-colors cursor-pointer flex items-center justify-center tracking-tight"
-                title="Pengaturan Ukuran Font & Terjemahan"
+                id="btn-prev-chapter"
+                onClick={handlePrevChapter}
+                disabled={activeChapterIndex === 0}
+                className={`p-1.5 rounded-full transition-colors ${
+                  activeChapterIndex === 0 
+                    ? 'text-stone-300 cursor-not-allowed' 
+                    : 'text-[#008b76] hover:bg-emerald-50 active:bg-emerald-100 cursor-pointer'
+                }`}
+                title="Bab Sebelumnya"
               >
-                aA
+                <ChevronLeft className="w-5 h-5 stroke-[2.5]" />
+              </button>
+
+              {/* Center: Chapter Index (1/20) & Title */}
+              <button 
+                onClick={() => setActiveChapterIndex(null)}
+                className="flex flex-col items-center justify-center text-center max-w-[220px] sm:max-w-md px-2 cursor-pointer group"
+                title="Klik untuk memilih bab lain"
+              >
+                <span className="text-[11px] font-medium text-stone-500 tracking-wide">
+                  {currentChapter ? `${currentChapter.number}/20` : '1/20'}
+                </span>
+                <span className="text-xs sm:text-sm font-bold text-stone-800 truncate w-full group-hover:text-[#008b76] transition-colors">
+                  {currentChapter ? currentChapter.title : ''}
+                </span>
+              </button>
+
+              {/* Next Chapter Arrow */}
+              <button
+                id="btn-next-chapter"
+                onClick={handleNextChapter}
+                disabled={activeChapterIndex === BARZANJI_NU_ONLINE_DATA.length - 1}
+                className={`p-1.5 rounded-full transition-colors ${
+                  activeChapterIndex === BARZANJI_NU_ONLINE_DATA.length - 1
+                    ? 'text-stone-300 cursor-not-allowed' 
+                    : 'text-[#008b76] hover:bg-emerald-50 active:bg-emerald-100 cursor-pointer'
+                }`}
+                title="Bab Selanjutnya"
+              >
+                <ChevronRight className="w-5 h-5 stroke-[2.5]" />
               </button>
             </div>
-          </header>
-
-          {/* Subheader / Chapter Switcher - Identical to Screenshot 2 */}
-          <div className="sticky top-[52px] z-20 bg-white border-b border-stone-200 px-4 py-2.5 flex items-center justify-between shadow-2xs">
-            {/* Prev Chapter Arrow */}
-            <button
-              id="btn-prev-chapter"
-              onClick={handlePrevChapter}
-              disabled={activeChapterIndex === 0}
-              className={`p-1.5 rounded-full transition-colors ${
-                activeChapterIndex === 0 
-                  ? 'text-stone-300 cursor-not-allowed' 
-                  : 'text-[#008b76] hover:bg-emerald-50 active:bg-emerald-100 cursor-pointer'
-              }`}
-              title="Bab Sebelumnya"
-            >
-              <ChevronLeft className="w-5 h-5 stroke-[2.5]" />
-            </button>
-
-            {/* Center: Chapter Index (1/20) & Title */}
-            <button 
-              onClick={() => setActiveChapterIndex(null)}
-              className="flex flex-col items-center justify-center text-center max-w-[220px] sm:max-w-md px-2 cursor-pointer group"
-              title="Klik untuk memilih bab lain"
-            >
-              <span className="text-[11px] font-medium text-stone-500 tracking-wide">
-                {currentChapter ? `${currentChapter.number}/20` : '1/20'}
-              </span>
-              <span className="text-xs sm:text-sm font-bold text-stone-800 truncate w-full group-hover:text-[#008b76] transition-colors">
-                {currentChapter ? currentChapter.title : ''}
-              </span>
-            </button>
-
-            {/* Next Chapter Arrow */}
-            <button
-              id="btn-next-chapter"
-              onClick={handleNextChapter}
-              disabled={activeChapterIndex === BARZANJI_NU_ONLINE_DATA.length - 1}
-              className={`p-1.5 rounded-full transition-colors ${
-                activeChapterIndex === BARZANJI_NU_ONLINE_DATA.length - 1
-                  ? 'text-stone-300 cursor-not-allowed' 
-                  : 'text-[#008b76] hover:bg-emerald-50 active:bg-emerald-100 cursor-pointer'
-              }`}
-              title="Bab Selanjutnya"
-            >
-              <ChevronRight className="w-5 h-5 stroke-[2.5]" />
-            </button>
           </div>
 
           {/* Reader Body Area - Identical to Screenshot 2 */}
-          <main className="flex-1 bg-white px-4 sm:px-8 py-6 max-w-2xl mx-auto w-full">
+          <main className="flex-1 bg-white px-4 sm:px-8 py-6 max-w-3xl mx-auto w-full">
             {/* Arabic Title Calligraphy - Centered as in Screenshot 2 */}
             <div className="text-center pt-2 pb-2">
               <h2 className="text-2xl sm:text-3xl font-bold font-arabic text-stone-900 tracking-wide select-text">
@@ -292,6 +298,34 @@ export const MaulidBarzanjiNuView: React.FC<MaulidBarzanjiNuViewProps> = ({ onBa
                 ۞ الْجَنَّةُ وَنَعِيْمُهَا سَعْدٌ لِمَنْ يُصَلِّيْ وَيُسَلِّمُ وَيُبَارِكُ عَلَيْهِ ۞
               </p>
             </div>
+
+            {/* Audio TTS Bar for Barzanji Chapter */}
+            {isTtsSupported && currentChapter && (
+              <div className="my-3 p-2.5 rounded-xl bg-emerald-50/80 border border-emerald-200/80 flex items-center justify-between text-xs">
+                <span className="text-[11px] font-semibold text-emerald-950 flex items-center gap-1.5 truncate max-w-[200px]">
+                  <Volume2 className="w-4 h-4 text-[#008b76] shrink-0" />
+                  <span className="truncate">Audio {currentChapter.title}</span>
+                </span>
+                <TtsCardButton
+                  item={{
+                    id: `barzanji-${currentChapter.id}`,
+                    title: `Al-Barzanji: ${currentChapter.title}`,
+                    subtitle: `Bab ${currentChapter.number} dari 20`,
+                    arabic: currentChapter.arabic,
+                    latin: currentChapter.latin,
+                    translation: currentChapter.translation,
+                  }}
+                  playlist={BARZANJI_NU_ONLINE_DATA.map((ch) => ({
+                    id: `barzanji-${ch.id}`,
+                    title: `Al-Barzanji: ${ch.title}`,
+                    subtitle: `Bab ${ch.number} dari 20`,
+                    arabic: ch.arabic,
+                    latin: ch.latin,
+                    translation: ch.translation,
+                  }))}
+                />
+              </div>
+            )}
 
             {/* Arabic Main Content */}
             {currentChapter && (

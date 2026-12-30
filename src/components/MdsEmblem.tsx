@@ -1,5 +1,6 @@
 import React from 'react';
-import mdsLogoTransparan from '../assets/images/mds_logo_transparan.png';
+
+const APP_LOGO_SRC = '/assets/aistudio/file_000000004ed481faaef80123a23bb321_ede7dd7f.png';
 
 interface MdsEmblemProps {
   size?: number;
@@ -21,7 +22,7 @@ export const MdsEmblem: React.FC<MdsEmblemProps> = ({
       }}
     >
       <img
-        src={mdsLogoTransparan}
+        src={APP_LOGO_SRC}
         alt="Logo Resmi Majelis Dzikir Dan Sholawat Rijalul Ansor PAC Rawalumbu"
         className="w-full h-full object-contain transition-transform duration-200"
         style={{

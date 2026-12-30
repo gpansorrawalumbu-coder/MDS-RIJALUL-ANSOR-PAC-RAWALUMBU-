@@ -37,8 +37,8 @@ export const PreferensiMembacaModal: React.FC<PreferensiMembacaModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 bg-white flex flex-col animate-in fade-in duration-150 select-none overflow-y-auto">
-      {/* Top Header Bar matching Screenshot */}
-      <header className="sticky top-0 z-10 bg-[#00897b] text-white px-4 py-3.5 flex items-center gap-4 shadow-xs">
+      {/* Top Header Bar matching Green Theme */}
+      <header className="sticky top-0 z-10 bg-[#06381e] text-white px-4 py-3.5 flex items-center gap-4 shadow-xs">
         <button
           onClick={onClose}
           className="p-1 -ml-1 text-white hover:bg-white/10 rounded-full transition-colors active:scale-95"
@@ -78,9 +78,9 @@ export const PreferensiMembacaModal: React.FC<PreferensiMembacaModalProps> = ({
                 onChange={(e) =>
                   onUpdatePreferences({ arabicFontSize: Number(e.target.value) })
                 }
-                className="w-full h-1 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-[#00897b]"
+                className="w-full h-1 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-[#06381e]"
                 style={{
-                  accentColor: '#00897b'
+                  accentColor: '#06381e'
                 }}
               />
             </div>
@@ -130,9 +130,9 @@ export const PreferensiMembacaModal: React.FC<PreferensiMembacaModalProps> = ({
                 onChange={(e) =>
                   onUpdatePreferences({ latinFontSize: Number(e.target.value) })
                 }
-                className="w-full h-1 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-[#00897b]"
+                className="w-full h-1 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-[#06381e]"
                 style={{
-                  accentColor: '#00897b'
+                  accentColor: '#06381e'
                 }}
               />
             </div>
@@ -179,7 +179,7 @@ export const PreferensiMembacaModal: React.FC<PreferensiMembacaModalProps> = ({
                   })
                 }
                 className={`w-12 h-6 flex items-center rounded-full p-1 transition-colors duration-200 ease-in-out ${
-                  preferences.showTransliterasi ? 'bg-[#00897b]' : 'bg-gray-200'
+                  preferences.showTransliterasi ? 'bg-[#06381e]' : 'bg-gray-200'
                 }`}
               >
                 <div
@@ -205,7 +205,7 @@ export const PreferensiMembacaModal: React.FC<PreferensiMembacaModalProps> = ({
                   })
                 }
                 className={`w-12 h-6 flex items-center rounded-full p-1 transition-colors duration-200 ease-in-out ${
-                  preferences.showTerjemah ? 'bg-[#00897b]' : 'bg-gray-200'
+                  preferences.showTerjemah ? 'bg-[#06381e]' : 'bg-gray-200'
                 }`}
               >
                 <div
@@ -265,7 +265,7 @@ export const PreferensiMembacaModal: React.FC<PreferensiMembacaModalProps> = ({
                 }
               }}
               className={`w-12 h-6 flex items-center rounded-full p-1 transition-colors duration-200 ease-in-out ${
-                preferences.keepScreenOn ? 'bg-[#00897b]' : 'bg-gray-200'
+                preferences.keepScreenOn ? 'bg-[#06381e]' : 'bg-gray-200'
               }`}
             >
               <div
