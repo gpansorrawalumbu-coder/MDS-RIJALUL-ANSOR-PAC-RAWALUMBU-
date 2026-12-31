@@ -18,7 +18,9 @@ import {
   useReadingFullscreen
 } from './context/ReadingFullscreenContext';
 import { TextToSpeechProvider } from './context/TextToSpeechContext';
+import { MaulidAudioProvider } from './context/MaulidAudioContext';
 import { TtsFloatingPlayer } from './components/TtsFloatingPlayer';
+import { MaulidFloatingPlayer } from './components/MaulidAudioPlayer';
 
 const VALID_TABS: readonly ActiveTab[] = [
   'beranda',
@@ -147,6 +149,9 @@ function AppContent() {
       {/* Audio Text-to-Speech Floating Player */}
       <TtsFloatingPlayer isFullScreen={isFullScreen} />
 
+      {/* Authentic Maulid Al-Barzanji & Ad-Diba'i MP3 Floating Player (when outside inline views) */}
+      <MaulidFloatingPlayer isFullScreen={isFullScreen} />
+
       {/* Fixed 5-Slot Bottom Navigation Bar - Hidden in Immersive Fullscreen reading mode */}
       {!isFullScreen ? (
         <BottomNav
@@ -222,7 +227,9 @@ export default function App() {
   return (
     <ReadingFullscreenProvider>
       <TextToSpeechProvider>
-        <AppContent />
+        <MaulidAudioProvider>
+          <AppContent />
+        </MaulidAudioProvider>
       </TextToSpeechProvider>
     </ReadingFullscreenProvider>
   );

@@ -29,6 +29,15 @@ type AllowedLang = (typeof ALLOWED_LANGS)[number];
 const ALLOWED_CONTENT_TYPES = ['arabic', 'latin', 'translation'] as const;
 type AllowedContentType = (typeof ALLOWED_CONTENT_TYPES)[number];
 
+const ALLOWED_STYLE_PRESETS = [
+  'default',
+  'maulid_natsar',
+  'maulid_qasidah',
+  'mahallul_qiyam',
+  'doa',
+] as const;
+type AllowedStylePreset = (typeof ALLOWED_STYLE_PRESETS)[number];
+
 const MAX_TEXT_LENGTH = 1200;
 const MAX_CACHE_ENTRIES = 80;
 const MAX_CACHE_BYTES = 40 * 1024 * 1024; // 40 MB safety cap
@@ -75,12 +84,34 @@ function setInCache(key: string, buffer: Buffer): void {
   totalCacheBytes += size;
 }
 
-function buildSpeechStyle(lang: AllowedLang, contentType: AllowedContentType): string {
+function buildSpeechStyle(
+  lang: AllowedLang,
+  contentType: AllowedContentType,
+  stylePreset: AllowedStylePreset
+): string {
   if (lang === 'ar' || contentType === 'arabic') {
+    if (stylePreset === 'mahallul_qiyam') {
+      return 'Warm, deeply reverent, melodious Indonesian male munsyid with a rich, soulful baritone voice. Recite this Mahallul Qiyam praising the Prophet Muhammad with uplifting, graceful, soaring melodic cadence inspired by traditional Javanese-NU majelis maulid chanting (syahdu, merdu, penuh mahabbah), crisp makharijul huruf, accurate harakat, and smooth unhurried rhythm. Speak only the provided text without adding introductions.';
+    }
+    if (stylePreset === 'maulid_qasidah') {
+      return 'Warm, soothing, melodious Indonesian male munsyid with a gentle resonant baritone voice. Recite this classical Arabic sholawat and qasidah with lyrical, poetic, gently chanted rhythmic flow (berirama merdu seperti lantunan qasidah majelis shalawat), clear makharijul huruf, accurate harakat, and heartfelt warmth. Speak only the provided text without adding introductions.';
+    }
+    if (stylePreset === 'maulid_natsar') {
+      return 'Warm, calm, deeply soulful Indonesian male maulid reciter (qari majelis) with a dignified baritone voice. Read this classical Arabic Maulid narrative prose with gentle, flowing melodic rising-and-falling intonation characteristic of traditional pesantren Maulid Al-Barzanji and Ad-Dibai recitation (syahdu, berirama lembut, tartil), crisp makharijul huruf, accurate harakat, and reverent pauses between clauses. Speak only the provided text without adding introductions.';
+    }
+    if (stylePreset === 'doa') {
+      return 'Soft, humble, deeply moving Indonesian male reciter with a gentle, warm baritone voice. Recite this Arabic closing prayer with heartfelt tadharru (khusyuk, lembut, merdu), unhurried calm pacing, crisp makharijul huruf, accurate harakat, and peaceful pauses. Speak only the provided text without adding introductions.';
+    }
     return 'Warm, calm, soothing Indonesian male reciter with a gentle, dignified baritone voice. Read this classical Arabic prayer and salawat fluently with crisp makharijul huruf, accurate harakat, smooth unhurried tartil pacing, and deeply comfortable warmth to listen to. Speak only the provided text without adding introductions.';
   }
   if (contentType === 'latin') {
+    if (stylePreset === 'maulid_qasidah' || stylePreset === 'mahallul_qiyam') {
+      return 'Warm, melodious Indonesian male narrator with a pleasant baritone voice. Recite this Arabic sholawat and maulid transliteration with gentle, poetic, rhythmic cadence and accurate Arabic pronunciation in natural Indonesian style, deeply soothing and heartfelt. Speak only the provided text without adding introductions.';
+    }
     return 'Warm, calm, soothing Indonesian male narrator with a pleasant baritone voice. Read this Arabic prayer transliteration smoothly in natural Indonesian style with fluent, accurate Arabic pronunciation and unhurried, peaceful pacing. Speak only the provided text without adding introductions.';
+  }
+  if (stylePreset === 'doa') {
+    return 'Soft, humble, heartfelt Indonesian male narrator speaking polite Bahasa Indonesia with a gentle, calm, reflective baritone tone and fluent Arabic pronunciation for Islamic terms. Speak only the provided text without adding introductions.';
   }
   return 'Warm, calm, pleasant Indonesian male narrator speaking natural, polite Bahasa Indonesia with a gentle, steady, comfortable baritone tone and fluent Arabic pronunciation for Islamic terms and names. Speak only the provided text without adding introductions.';
 }
@@ -106,6 +137,13 @@ function normalizeContentType(raw: unknown, lang: AllowedLang): AllowedContentTy
   return lang === 'ar' ? 'arabic' : 'translation';
 }
 
+function normalizeStylePreset(raw: unknown): AllowedStylePreset {
+  if (typeof raw === 'string' && (ALLOWED_STYLE_PRESETS as readonly string[]).includes(raw)) {
+    return raw as AllowedStylePreset;
+  }
+  return 'default';
+}
+
 async function createServer() {
   const app = express();
   app.use(express.json({ limit: '64kb' }));
@@ -116,6 +154,100 @@ async function createServer() {
       available: Boolean(process.env.GEMINI_API_KEY),
     });
   });
+
+  // Serve audio assets with proper HTTP Range (206 Partial Content) support capped at 4 MB per chunk
+  // so reverse proxies (Cloud Run / Google Frontend 32 MB limit) never fail with HTTP 500 on large MP3s.
+  const MAX_AUDIO_CHUNK_BYTES = 4 * 1024 * 1024; // 4 MB per Range response
+  const aistudioMediaDir = path.resolve(__dirname, 'public', 'assets', 'aistudio');
+  if (fs.existsSync(aistudioMediaDir)) {
+    app.get('/assets/aistudio/:filename', (req: Request, res: Response, next) => {
+      const ext = path.extname(req.params.filename).toLowerCase();
+      if (!['.mp3', '.wav', '.ogg', '.m4a', '.mp4', '.webm'].includes(ext)) {
+        next();
+        return;
+      }
+      const safeName = path.basename(req.params.filename);
+      const filePath = path.resolve(aistudioMediaDir, safeName);
+      if (!filePath.startsWith(aistudioMediaDir + path.sep) || !fs.existsSync(filePath)) {
+        next();
+        return;
+      }
+
+      const mimeMap: Record<string, string> = {
+        '.mp3': 'audio/mpeg',
+        '.wav': 'audio/wav',
+        '.ogg': 'audio/ogg',
+        '.m4a': 'audio/mp4',
+        '.mp4': 'video/mp4',
+        '.webm': 'video/webm',
+      };
+      const stat = fs.statSync(filePath);
+      const fileSize = stat.size;
+      const contentType = mimeMap[ext] || 'application/octet-stream';
+      const rangeHeader = req.headers.range;
+
+      res.setHeader('Accept-Ranges', 'bytes');
+      res.setHeader('Content-Type', contentType);
+      res.setHeader('Cache-Control', 'public, max-age=3600');
+
+      if (req.method === 'HEAD') {
+        res.setHeader('Content-Length', String(fileSize));
+        res.status(200).end();
+        return;
+      }
+
+      if (rangeHeader) {
+        const match = /bytes=(\d*)-(\d*)/.exec(rangeHeader);
+        if (!match) {
+          res.status(416).setHeader('Content-Range', `bytes */${fileSize}`).end();
+          return;
+        }
+        let start = match[1] ? parseInt(match[1], 10) : 0;
+        let end = match[2] ? parseInt(match[2], 10) : fileSize - 1;
+
+        if (!match[1] && match[2]) {
+          // Suffix range bytes=-N
+          const suffixLen = parseInt(match[2], 10);
+          start = Math.max(0, fileSize - suffixLen);
+          end = fileSize - 1;
+        }
+
+        if (Number.isNaN(start) || Number.isNaN(end) || start >= fileSize || start > end) {
+          res.status(416).setHeader('Content-Range', `bytes */${fileSize}`).end();
+          return;
+        }
+
+        end = Math.min(end, fileSize - 1);
+        // Cap open-ended or oversized ranges to 4 MB so upstream proxies stay happy
+        if (end - start + 1 > MAX_AUDIO_CHUNK_BYTES) {
+          end = start + MAX_AUDIO_CHUNK_BYTES - 1;
+        }
+
+        const chunkSize = end - start + 1;
+        res.status(206);
+        res.setHeader('Content-Range', `bytes ${start}-${end}/${fileSize}`);
+        res.setHeader('Content-Length', String(chunkSize));
+        const stream = fs.createReadStream(filePath, { start, end });
+        stream.on('error', () => {
+          if (!res.headersSent) res.status(500).end();
+          else res.destroy();
+        });
+        stream.pipe(res);
+        return;
+      }
+
+      // If no Range header and file is larger than 4 MB, return first 4 MB as 206?
+      // No — keep standard 200 for small files and full Range support; for large files use standard stream.
+      // Clients needing reliable large downloads over proxies use chunked Range requests.
+      res.setHeader('Content-Length', String(fileSize));
+      const stream = fs.createReadStream(filePath);
+      stream.on('error', () => {
+        if (!res.headersSent) res.status(500).end();
+        else res.destroy();
+      });
+      stream.pipe(res);
+    });
+  }
 
   app.post('/api/tts', async (req: Request, res: Response) => {
     try {
@@ -140,12 +272,13 @@ async function createServer() {
       const lang = normalizeLang(req.body?.lang);
       const voice = normalizeVoice(req.body?.voice);
       const contentType = normalizeContentType(req.body?.contentType, lang);
-      const style = buildSpeechStyle(lang, contentType);
+      const stylePreset = normalizeStylePreset(req.body?.stylePreset);
+      const style = buildSpeechStyle(lang, contentType, stylePreset);
       const languageTag = lang === 'ar' ? 'ar-SA' : 'id-ID';
 
       const cacheKey = crypto
         .createHash('sha256')
-        .update(`${voice}|${languageTag}|${contentType}|${text}`)
+        .update(`${voice}|${languageTag}|${contentType}|${stylePreset}|${text}`)
         .digest('hex');
 
       const cached = getFromCache(cacheKey);
@@ -201,6 +334,21 @@ async function createServer() {
       res.status(200).send(wavBuffer);
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Terjadi kesalahan server';
+      const isRateLimit =
+        message.includes('429') ||
+        message.toLowerCase().includes('rate limit') ||
+        message.toLowerCase().includes('resource_exhausted') ||
+        message.toLowerCase().includes('quota');
+
+      if (isRateLimit) {
+        console.warn('[TTS API Rate Limit]:', message);
+        res.status(429).json({
+          error: 'Kuota harian suara pria HD sedang penuh. Beralih otomatis ke suara perangkat.',
+          code: 'QUOTA_EXCEEDED',
+        });
+        return;
+      }
+
       console.error('[TTS API Error]:', message);
       res.status(502).json({ error: 'Tidak dapat memproses audio HD saat ini.' });
     }

@@ -11,6 +11,7 @@ import {
   Check,
   Volume2,
   Play,
+  Pause,
   BookOpen,
   Maximize2,
   Minimize2,
@@ -22,8 +23,13 @@ import {
   DibaiDigitalChapter,
 } from '../data/dibaiDigitalData';
 import { useTextToSpeech, TtsTrackItem } from '../context/TextToSpeechContext';
+import { useMaulidAudio } from '../context/MaulidAudioContext';
 import { TtsCardButton } from './TtsCardButton';
+import { MaulidAudioPlayer } from './MaulidAudioPlayer';
+import { getDibaiAudioChapterForDigital } from '../data/dibaiAudioData';
+import { MaulidAudioChapter } from '../data/maulidAudioTracks';
 import { useReadingFullscreen } from '../context/ReadingFullscreenContext';
+import { dibaiChapterToTts, getMaulidStyleLabel } from '../utils/maulidAudio';
 
 interface MaulidDibaiDigitalViewProps {
   onBack: () => void;
@@ -57,7 +63,15 @@ export const MaulidDibaiDigitalView: React.FC<MaulidDibaiDigitalViewProps> = ({
   const [isFontModalOpen, setIsFontModalOpen] = useState(false);
   const [isInfoModalOpen, setIsInfoModalOpen] = useState(false);
 
-  const { playPlaylist, isSupported: isTtsSupported } = useTextToSpeech();
+  const { isSupported: isTtsSupported } = useTextToSpeech();
+  const {
+    activeTrackId,
+    isPlaying: isMaulidPlaying,
+    activeChapter: activeAudioChapter,
+    togglePlay: toggleMaulidPlay,
+  } = useMaulidAudio();
+  const isDibaiPlaying = activeTrackId === 'dibai' && isMaulidPlaying;
+  const [autoFollowAudio, setAutoFollowAudio] = useState(false);
   const { isFullScreen, toggleFullScreen, bindDoubleClick } = useReadingFullscreen();
 
   useEffect(() => {
@@ -75,6 +89,23 @@ export const MaulidDibaiDigitalView: React.FC<MaulidDibaiDigitalViewProps> = ({
   useEffect(() => {
     localStorage.setItem('mds_dibai_dig_font_family', arabicFontFamily);
   }, [arabicFontFamily]);
+
+  // Auto-follow chapter text when Ad-Diba'i MP3 progresses
+  useEffect(() => {
+    if (!autoFollowAudio || !isDibaiPlaying || !activeAudioChapter.digitalChapterId) return;
+    const idx = DIBAI_DIGITAL_CHAPTERS.findIndex((c) => c.id === activeAudioChapter.digitalChapterId);
+    if (idx !== -1 && idx !== activeChapterIndex) {
+      setActiveChapterIndex(idx);
+    }
+  }, [autoFollowAudio, isDibaiPlaying, activeAudioChapter, activeChapterIndex]);
+
+  const handleJumpToAudioChapter = (ch: MaulidAudioChapter) => {
+    if (!ch.digitalChapterId) return;
+    const idx = DIBAI_DIGITAL_CHAPTERS.findIndex((c) => c.id === ch.digitalChapterId);
+    if (idx !== -1) {
+      setActiveChapterIndex(idx);
+    }
+  };
 
   const filteredChapters = DIBAI_DIGITAL_CHAPTERS.filter((chap) => {
     if (!searchQuery.trim()) return true;
@@ -102,13 +133,7 @@ export const MaulidDibaiDigitalView: React.FC<MaulidDibaiDigitalViewProps> = ({
     }
   };
 
-  const toTtsItem = (chap: DibaiDigitalChapter): TtsTrackItem => ({
-    id: chap.id,
-    title: `Ad-Diba'i: ${chap.title}`,
-    arabic: chap.arabic,
-    latin: chap.latin,
-    translation: chap.translation,
-  });
+  const toTtsItem = (chap: DibaiDigitalChapter): TtsTrackItem => dibaiChapterToTts(chap);
 
   // ========================================================
   // VIEW 1: DAFTAR BAB MAULID AD-DIBA'I (TEKS DIGITAL)
@@ -167,19 +192,21 @@ export const MaulidDibaiDigitalView: React.FC<MaulidDibaiDigitalViewProps> = ({
               </h2>
               <p className="text-[11px] text-emerald-100/85 leading-relaxed">
                 {DIBAI_DIGITAL_META.author} — Dilengkapi harakat, transliterasi latin, terjemahan
-                Indonesia, audio TTS, serta tautan langsung ke halaman scan kitab aslinya.
+                Indonesia, rekaman audio asli majelis, serta tautan langsung ke scan kitab aslinya.
               </p>
 
               <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 pt-1.5">
-                {isTtsSupported && (
-                  <button
-                    onClick={() => playPlaylist(DIBAI_DIGITAL_CHAPTERS.map(toTtsItem), 0)}
-                    className="px-3.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#06381e] text-xs font-extrabold flex items-center gap-1.5 shadow-sm active:scale-95 transition-all cursor-pointer"
-                  >
+                <button
+                  onClick={() => toggleMaulidPlay('dibai')}
+                  className="px-3.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#06381e] text-xs font-extrabold flex items-center gap-1.5 shadow-sm active:scale-95 transition-all cursor-pointer"
+                >
+                  {isDibaiPlaying ? (
+                    <Pause className="w-3.5 h-3.5 fill-current" />
+                  ) : (
                     <Play className="w-3.5 h-3.5 fill-current" />
-                    <span>Putar Audio</span>
-                  </button>
-                )}
+                  )}
+                  <span>{isDibaiPlaying ? 'Jeda Rekaman' : 'Putar Rekaman Asli'}</span>
+                </button>
 
                 {onOpenManuscript && (
                   <button
@@ -193,6 +220,13 @@ export const MaulidDibaiDigitalView: React.FC<MaulidDibaiDigitalViewProps> = ({
               </div>
             </div>
           </div>
+
+          {/* Authentic Majelis MP3 Audio Player (Offline-ready) */}
+          <MaulidAudioPlayer
+            trackId="dibai"
+            variant="card"
+            onJumpToChapter={handleJumpToAudioChapter}
+          />
 
           {/* Search */}
           <div className="relative">
@@ -375,12 +409,31 @@ export const MaulidDibaiDigitalView: React.FC<MaulidDibaiDigitalViewProps> = ({
               </h2>
             </div>
 
-            {isTtsSupported && (
-              <div className="shrink-0">
-                <TtsCardButton item={toTtsItem(currentChapter)} />
-              </div>
-            )}
+            {isTtsSupported && (() => {
+              const ttsItem = toTtsItem(currentChapter);
+              return (
+                <div className="shrink-0 flex flex-col items-end gap-1">
+                  <TtsCardButton
+                    item={ttsItem}
+                    playlist={DIBAI_DIGITAL_CHAPTERS.map(toTtsItem)}
+                  />
+                  <span className="text-[9.5px] font-semibold text-[#00695c] whitespace-nowrap">
+                    {getMaulidStyleLabel(ttsItem.stylePreset)}
+                  </span>
+                </div>
+              );
+            })()}
           </div>
+
+          {/* Authentic Majelis MP3 Player synced to this chapter */}
+          <MaulidAudioPlayer
+            trackId="dibai"
+            variant="compact"
+            targetChapter={getDibaiAudioChapterForDigital(currentChapter.id)}
+            autoFollow={autoFollowAudio}
+            onToggleAutoFollow={() => setAutoFollowAudio((v) => !v)}
+            onJumpToChapter={handleJumpToAudioChapter}
+          />
 
           {onOpenManuscript && (
             <button

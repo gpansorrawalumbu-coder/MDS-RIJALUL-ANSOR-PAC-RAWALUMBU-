@@ -18,6 +18,8 @@ import {
   Sun,
   Moon,
   Sparkles,
+  Volume2,
+  Pause,
 } from 'lucide-react';
 import {
   MANUSCRIPT_META,
@@ -28,6 +30,10 @@ import {
   toArabicDigits,
 } from '../data/barzanjiManuskripData';
 import { useReadingFullscreen } from '../context/ReadingFullscreenContext';
+import { useMaulidAudio } from '../context/MaulidAudioContext';
+import { getBarzanjiAudioChapterForManuscriptPage } from '../data/barzanjiAudioData';
+import { MaulidAudioChapter } from '../data/maulidAudioTracks';
+import { MaulidAudioPlayer } from './MaulidAudioPlayer';
 import { MushafPageFlip, MushafPageFlipHandle } from './MushafPageFlip';
 
 interface MaulidBarzanjiManuskripViewProps {
@@ -96,6 +102,19 @@ export const MaulidBarzanjiManuskripView: React.FC<MaulidBarzanjiManuskripViewPr
   const [tocFilter, setTocFilter] = useState<'all' | 'dibai' | 'barzanji' | 'bookmarks'>('all');
 
   const { isFullScreen, toggleFullScreen, bindDoubleClick } = useReadingFullscreen();
+  const {
+    activeTrackId,
+    isPlaying: isMaulidPlaying,
+    hasStarted: isMaulidStarted,
+    activeChapter: activeAudioChapter,
+    togglePlay: toggleMaulidPlay,
+  } = useMaulidAudio();
+  const isBarzanjiPlaying = activeTrackId === 'barzanji' && isMaulidPlaying;
+  const isBarzanjiStarted = activeTrackId === 'barzanji' && isMaulidStarted;
+  const [showAudioStrip, setShowAudioStrip] = useState<boolean>(isBarzanjiStarted);
+  const [autoFollowAudio, setAutoFollowAudio] = useState<boolean>(false);
+
+  const currentAudioChapter = getBarzanjiAudioChapterForManuscriptPage(currentPage);
 
   const mushafRef = useRef<MushafPageFlipHandle | null>(null);
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
@@ -208,6 +227,32 @@ export const MaulidBarzanjiManuskripView: React.FC<MaulidBarzanjiManuskripViewPr
     setIsTocOpen(false);
     if (nextMode === 'scroll') {
       setTimeout(() => scrollToPage(target), 80);
+    }
+  };
+
+  // Auto-follow mushaf page when Al-Barzanji MP3 moves to another section
+  useEffect(() => {
+    if (
+      screen !== 'reader' ||
+      !autoFollowAudio ||
+      !isBarzanjiPlaying ||
+      !activeAudioChapter.manuscriptPage
+    ) {
+      return;
+    }
+    const target = activeAudioChapter.manuscriptPage;
+    if (target !== currentPage && getBarzanjiAudioChapterForManuscriptPage(currentPage).id !== activeAudioChapter.id) {
+      setCurrentPage(target);
+      setZoom(1);
+      if (readMode === 'scroll') {
+        scrollToPage(target);
+      }
+    }
+  }, [screen, autoFollowAudio, isBarzanjiPlaying, activeAudioChapter, currentPage, readMode, scrollToPage]);
+
+  const handleJumpToAudioPage = (ch: MaulidAudioChapter) => {
+    if (ch.manuscriptPage) {
+      openPage(ch.manuscriptPage);
     }
   };
 
@@ -392,6 +437,13 @@ export const MaulidBarzanjiManuskripView: React.FC<MaulidBarzanjiManuskripViewPr
               </span>
             </div>
           </div>
+
+          {/* Authentic Offline MP3 Audio Player */}
+          <MaulidAudioPlayer
+            trackId="barzanji"
+            variant="card"
+            onJumpToChapter={handleJumpToAudioPage}
+          />
 
           {/* Saved Bookmarks Quick Row */}
           {bookmarks.length > 0 && (
@@ -608,6 +660,29 @@ export const MaulidBarzanjiManuskripView: React.FC<MaulidBarzanjiManuskripViewPr
               )}
             </button>
 
+            {/* Authentic Maulid Al-Barzanji MP3 Audio Toggle */}
+            <button
+              onClick={() => {
+                if (!showAudioStrip && !isBarzanjiStarted) {
+                  setShowAudioStrip(true);
+                  toggleMaulidPlay('barzanji');
+                } else {
+                  setShowAudioStrip((v) => !v);
+                }
+              }}
+              className={`p-1.5 rounded-full hover:bg-white/15 active:scale-95 transition-all cursor-pointer ${
+                isBarzanjiPlaying || showAudioStrip ? 'bg-amber-400/25 ring-1 ring-amber-300/70' : ''
+              }`}
+              title={`Rekaman Asli Majelis — ${currentAudioChapter.shortLabel} (${currentAudioChapter.timeLabel})`}
+              aria-label="Putar Rekaman Asli Maulid Al-Barzanji"
+            >
+              {isBarzanjiPlaying ? (
+                <Pause className="w-4.5 h-4.5 text-amber-300 fill-amber-300" />
+              ) : (
+                <Volume2 className="w-4.5 h-4.5 text-amber-200" />
+              )}
+            </button>
+
             {/* Bookmark current page */}
             <button
               onClick={() => toggleBookmark(currentPage)}
@@ -695,6 +770,19 @@ export const MaulidBarzanjiManuskripView: React.FC<MaulidBarzanjiManuskripViewPr
               )}
             </div>
           </div>
+        )}
+        {/* Authentic MP3 Audio Strip (toggled from header audio icon) */}
+        {showAudioStrip && (
+          <MaulidAudioPlayer
+            trackId="barzanji"
+            variant="strip"
+            targetChapter={currentAudioChapter}
+            theme={paperTheme}
+            autoFollow={autoFollowAudio}
+            onToggleAutoFollow={() => setAutoFollowAudio((v) => !v)}
+            onJumpToChapter={handleJumpToAudioPage}
+            onCloseStrip={() => setShowAudioStrip(false)}
+          />
         )}
       </div>
 

@@ -1,8 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { ArrowLeft, Search, ChevronRight, ChevronLeft, Info, X, Sliders, Type, Check, Volume2, Play } from 'lucide-react';
 import { BARZANJI_NU_ONLINE_DATA, BarzanjiNuChapter } from '../data/barzanjiNuOnlineData';
-import { useTextToSpeech, TtsTrackItem } from '../context/TextToSpeechContext';
+import { useTextToSpeech } from '../context/TextToSpeechContext';
+import { useMaulidAudio } from '../context/MaulidAudioContext';
 import { TtsCardButton } from './TtsCardButton';
+import { MaulidAudioPlayer } from './MaulidAudioPlayer';
+import { getBarzanjiAudioChapterForDigital } from '../data/barzanjiAudioData';
+import { MaulidAudioChapter } from '../data/maulidAudioTracks';
+import { barzanjiChapterToTts, getMaulidStyleLabel } from '../utils/maulidAudio';
 
 interface MaulidBarzanjiNuViewProps {
   onBack: () => void;
@@ -30,7 +35,13 @@ export const MaulidBarzanjiNuView: React.FC<MaulidBarzanjiNuViewProps> = ({ onBa
     return localStorage.getItem('mds_nu_barzanji_font_family') || 'amiri';
   });
 
-  const { isItemPlaying, playPlaylist, isSupported: isTtsSupported } = useTextToSpeech();
+  const { isSupported: isTtsSupported } = useTextToSpeech();
+  const {
+    activeTrackId,
+    isPlaying: isMaulidPlaying,
+    activeChapter: activeAudioChapter,
+  } = useMaulidAudio();
+  const [autoFollowAudio, setAutoFollowAudio] = useState(false);
 
   // Modals
   const [isFontModalOpen, setIsFontModalOpen] = useState(false);
@@ -57,6 +68,24 @@ export const MaulidBarzanjiNuView: React.FC<MaulidBarzanjiNuViewProps> = ({ onBa
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [activeChapterIndex]);
+
+  // Auto-follow text when Al-Barzanji MP3 moves to another chapter
+  useEffect(() => {
+    if (!autoFollowAudio || !isMaulidPlaying || activeTrackId !== 'barzanji') return;
+    if (!activeAudioChapter.digitalChapterId) return;
+    const idx = BARZANJI_NU_ONLINE_DATA.findIndex((c) => c.id === activeAudioChapter.digitalChapterId);
+    if (idx !== -1 && idx !== activeChapterIndex) {
+      setActiveChapterIndex(idx);
+    }
+  }, [autoFollowAudio, isMaulidPlaying, activeTrackId, activeAudioChapter, activeChapterIndex]);
+
+  const handleJumpToAudioChapter = (ch: MaulidAudioChapter) => {
+    if (!ch.digitalChapterId) return;
+    const idx = BARZANJI_NU_ONLINE_DATA.findIndex((c) => c.id === ch.digitalChapterId);
+    if (idx !== -1) {
+      setActiveChapterIndex(idx);
+    }
+  };
 
   // Filtered chapters for search in Daftar Bab
   const filteredChapters = BARZANJI_NU_ONLINE_DATA.filter(chap => {
@@ -131,8 +160,17 @@ export const MaulidBarzanjiNuView: React.FC<MaulidBarzanjiNuViewProps> = ({ onBa
             </button>
           </header>
 
+          {/* Authentic Offline MP3 Player for Maulid Al-Barzanji */}
+          <div className="px-4 pt-3 pb-1 bg-white">
+            <MaulidAudioPlayer
+              trackId="barzanji"
+              variant="card"
+              onJumpToChapter={handleJumpToAudioChapter}
+            />
+          </div>
+
           {/* Search Bar - Identical to Screenshot 1 */}
-          <div className="px-4 pt-3.5 pb-2.5 bg-white">
+          <div className="px-4 pt-3 pb-2.5 bg-white">
             <div className="bg-[#f2f4f6] rounded-xl flex items-center px-3.5 py-2.5 gap-2.5">
               <Search className="w-4 h-4 text-slate-400 shrink-0 stroke-[2.5]" />
               <input
@@ -299,33 +337,45 @@ export const MaulidBarzanjiNuView: React.FC<MaulidBarzanjiNuViewProps> = ({ onBa
               </p>
             </div>
 
-            {/* Audio TTS Bar for Barzanji Chapter */}
-            {isTtsSupported && currentChapter && (
-              <div className="my-3 p-2.5 rounded-xl bg-emerald-50/80 border border-emerald-200/80 flex items-center justify-between text-xs">
-                <span className="text-[11px] font-semibold text-emerald-950 flex items-center gap-1.5 truncate max-w-[200px]">
-                  <Volume2 className="w-4 h-4 text-[#008b76] shrink-0" />
-                  <span className="truncate">Audio {currentChapter.title}</span>
-                </span>
-                <TtsCardButton
-                  item={{
-                    id: `barzanji-${currentChapter.id}`,
-                    title: `Al-Barzanji: ${currentChapter.title}`,
-                    subtitle: `Bab ${currentChapter.number} dari 20`,
-                    arabic: currentChapter.arabic,
-                    latin: currentChapter.latin,
-                    translation: currentChapter.translation,
-                  }}
-                  playlist={BARZANJI_NU_ONLINE_DATA.map((ch) => ({
-                    id: `barzanji-${ch.id}`,
-                    title: `Al-Barzanji: ${ch.title}`,
-                    subtitle: `Bab ${ch.number} dari 20`,
-                    arabic: ch.arabic,
-                    latin: ch.latin,
-                    translation: ch.translation,
-                  }))}
-                />
-              </div>
-            )}
+            {/* Authentic Offline MP3 Player synced to this chapter */}
+            {currentChapter && (() => {
+              const syncInfo = getBarzanjiAudioChapterForDigital(currentChapter.id);
+              return (
+                <div className="my-3 space-y-2">
+                  <MaulidAudioPlayer
+                    trackId="barzanji"
+                    variant="compact"
+                    targetChapter={syncInfo.chapter}
+                    isExactChapterMatch={syncInfo.isExactMatch}
+                    autoFollow={autoFollowAudio}
+                    onToggleAutoFollow={() => setAutoFollowAudio((v) => !v)}
+                    onJumpToChapter={handleJumpToAudioChapter}
+                  />
+                  {isTtsSupported && (() => {
+                    const ttsItem = barzanjiChapterToTts(currentChapter);
+                    return (
+                      <div className="p-2.5 rounded-xl bg-emerald-50/80 border border-emerald-200/80 flex items-center justify-between gap-2 text-xs">
+                        <div className="min-w-0 flex items-center gap-2">
+                          <Volume2 className="w-4 h-4 text-[#008b76] shrink-0" />
+                          <div className="min-w-0">
+                            <p className="text-[11px] font-bold text-emerald-950 truncate">
+                              TTS AI • {getMaulidStyleLabel(ttsItem.stylePreset)}
+                            </p>
+                            <p className="text-[10px] text-emerald-700/90 truncate">
+                              Alternatif suara otomatis per bab
+                            </p>
+                          </div>
+                        </div>
+                        <TtsCardButton
+                          item={ttsItem}
+                          playlist={BARZANJI_NU_ONLINE_DATA.map(barzanjiChapterToTts)}
+                        />
+                      </div>
+                    );
+                  })()}
+                </div>
+              );
+            })()}
 
             {/* Arabic Main Content */}
             {currentChapter && (

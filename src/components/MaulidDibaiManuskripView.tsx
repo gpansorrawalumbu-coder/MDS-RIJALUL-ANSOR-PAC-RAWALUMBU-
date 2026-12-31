@@ -19,6 +19,8 @@ import {
   Moon,
   Sparkles,
   FileText,
+  Volume2,
+  Pause,
 } from 'lucide-react';
 import {
   DIBAI_MANUSCRIPT_META,
@@ -29,6 +31,10 @@ import {
   toArabicDigits,
 } from '../data/dibaiManuskripData';
 import { useReadingFullscreen } from '../context/ReadingFullscreenContext';
+import { useMaulidAudio } from '../context/MaulidAudioContext';
+import { getDibaiAudioChapterForManuscriptPage } from '../data/dibaiAudioData';
+import { MaulidAudioChapter } from '../data/maulidAudioTracks';
+import { MaulidAudioPlayer } from './MaulidAudioPlayer';
 import { MushafPageFlip, MushafPageFlipHandle } from './MushafPageFlip';
 
 interface MaulidDibaiManuskripViewProps {
@@ -104,6 +110,19 @@ export const MaulidDibaiManuskripView: React.FC<MaulidDibaiManuskripViewProps> =
   const [tocFilter, setTocFilter] = useState<'all' | 'pembuka' | 'inti' | 'penutup' | 'bookmarks'>('all');
 
   const { isFullScreen, toggleFullScreen, bindDoubleClick } = useReadingFullscreen();
+  const {
+    activeTrackId,
+    isPlaying: isMaulidPlaying,
+    hasStarted: isMaulidStarted,
+    activeChapter: activeAudioChapter,
+    togglePlay: toggleMaulidPlay,
+  } = useMaulidAudio();
+  const isDibaiPlaying = activeTrackId === 'dibai' && isMaulidPlaying;
+  const isDibaiStarted = activeTrackId === 'dibai' && isMaulidStarted;
+  const [showAudioStrip, setShowAudioStrip] = useState<boolean>(isDibaiStarted);
+  const [autoFollowAudio, setAutoFollowAudio] = useState<boolean>(false);
+
+  const currentAudioChapter = getDibaiAudioChapterForManuscriptPage(currentPage);
 
   const mushafRef = useRef<MushafPageFlipHandle | null>(null);
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
@@ -220,6 +239,32 @@ export const MaulidDibaiManuskripView: React.FC<MaulidDibaiManuskripViewProps> =
     setIsTocOpen(false);
     if (nextMode === 'scroll') {
       setTimeout(() => scrollToPage(target), 80);
+    }
+  };
+
+  // Auto-follow mushaf page when Ad-Diba'i MP3 progresses to another section
+  useEffect(() => {
+    if (
+      screen !== 'reader' ||
+      !autoFollowAudio ||
+      !isDibaiPlaying ||
+      !activeAudioChapter.manuscriptPage
+    ) {
+      return;
+    }
+    const target = activeAudioChapter.manuscriptPage;
+    if (target !== currentPage && getDibaiAudioChapterForManuscriptPage(currentPage).id !== activeAudioChapter.id) {
+      setCurrentPage(target);
+      setZoom(1);
+      if (readMode === 'scroll') {
+        scrollToPage(target);
+      }
+    }
+  }, [screen, autoFollowAudio, isDibaiPlaying, activeAudioChapter, currentPage, readMode, scrollToPage]);
+
+  const handleJumpToAudioPage = (ch: MaulidAudioChapter) => {
+    if (ch.manuscriptPage) {
+      openPage(ch.manuscriptPage);
     }
   };
 
@@ -415,6 +460,13 @@ export const MaulidDibaiManuskripView: React.FC<MaulidDibaiManuskripViewProps> =
             </div>
           </div>
 
+          {/* Authentic Majelis MP3 Audio Player (Offline-ready) */}
+          <MaulidAudioPlayer
+            trackId="dibai"
+            variant="card"
+            onJumpToChapter={handleJumpToAudioPage}
+          />
+
           {/* Saved Bookmarks Quick Row */}
           {bookmarks.length > 0 && (
             <div className="bg-white rounded-2xl border border-[#e2d8c7] p-3.5 shadow-2xs space-y-2">
@@ -576,6 +628,31 @@ export const MaulidDibaiManuskripView: React.FC<MaulidDibaiManuskripViewProps> =
               )}
             </button>
 
+            {/* Authentic Maulid Ad-Diba'i MP3 Audio Toggle */}
+            <button
+              onClick={() => {
+                if (!showAudioStrip && !isDibaiStarted) {
+                  setShowAudioStrip(true);
+                  toggleMaulidPlay('dibai');
+                } else {
+                  setShowAudioStrip((v) => !v);
+                }
+              }}
+              className={`p-1.5 rounded-full hover:bg-white/15 active:scale-95 transition-all cursor-pointer ${
+                isDibaiPlaying || showAudioStrip
+                  ? 'bg-amber-400/25 ring-1 ring-amber-300/70'
+                  : ''
+              }`}
+              title={`Rekaman Asli Majelis — ${currentAudioChapter.shortLabel} (${currentAudioChapter.timeLabel})`}
+              aria-label="Putar Rekaman Asli Maulid Ad-Diba'i"
+            >
+              {isDibaiPlaying ? (
+                <Pause className="w-4.5 h-4.5 text-amber-300 fill-amber-300" />
+              ) : (
+                <Volume2 className="w-4.5 h-4.5 text-amber-200" />
+              )}
+            </button>
+
             {/* Bookmark */}
             <button
               onClick={() => toggleBookmark(currentPage)}
@@ -663,6 +740,19 @@ export const MaulidDibaiManuskripView: React.FC<MaulidDibaiManuskripViewProps> =
               )}
             </div>
           </div>
+        )}
+        {/* Authentic MP3 Audio Strip (toggled from header audio icon) */}
+        {showAudioStrip && (
+          <MaulidAudioPlayer
+            trackId="dibai"
+            variant="strip"
+            targetChapter={currentAudioChapter}
+            theme={paperTheme}
+            autoFollow={autoFollowAudio}
+            onToggleAutoFollow={() => setAutoFollowAudio((v) => !v)}
+            onJumpToChapter={handleJumpToAudioPage}
+            onCloseStrip={() => setShowAudioStrip(false)}
+          />
         )}
       </div>
 

@@ -1,0 +1,25 @@
+{
+  "id": "/",
+  "name": "BUKU SAKU MDS RIJALUL ANSOR",
+  "short_name": "MDS Ansor",
+  "description": "Hadlorot, Istighotsah, Rotib, Yasin Tahlil, serta Maulid Al-Barzanji & Ad-Diba'i lengkap dengan audio asli offline.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#06381e",
+  "theme_color": "#06381e",
+  "icons": [
+    {
+      "src": "/launcher-icon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/launcher-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

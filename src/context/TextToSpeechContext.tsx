@@ -1,5 +1,12 @@
 import React, { createContext, useContext, useState, useEffect, useRef, useCallback } from 'react';
 
+export type TtsStylePreset =
+  | 'default'
+  | 'maulid_natsar'
+  | 'maulid_qasidah'
+  | 'mahallul_qiyam'
+  | 'doa';
+
 export interface TtsTrackItem {
   id: string;
   title: string;
@@ -8,6 +15,7 @@ export interface TtsTrackItem {
   latin?: string;
   translation?: string;
   repeat?: string;
+  stylePreset?: TtsStylePreset;
 }
 
 export type TtsMode = 'arabic' | 'latin' | 'translation' | 'arabic_and_translation';
@@ -64,6 +72,7 @@ export function cleanArabicText(text?: string): string {
     .replace(/[\(\[\{][0-9\u0660-\u0669]+[\)\]\}]/g, '')
     .replace(/[0-9\u0660-\u0669]+/g, '')
     .replace(/\u0640/g, '')
+    .replace(/۞/g, '، ')
     .replace(/[«»"'{}\[\]\(\)]/g, '')
     .replace(/\s+/g, ' ')
     .trim();
@@ -163,6 +172,7 @@ interface QueuedSpeechChunk {
   lang: 'ar' | 'id';
   contentType: TtsContentType;
   rateMultiplier: number;
+  stylePreset?: TtsStylePreset;
 }
 
 const MALE_VOICE_HINTS = [
@@ -258,17 +268,31 @@ function buildChunksForItem(
   const chunks: QueuedSpeechChunk[] = [];
   let usedLatinFallback = false;
 
+  const stylePreset: TtsStylePreset = item.stylePreset || 'default';
+  const arabicRate =
+    stylePreset === 'mahallul_qiyam' || stylePreset === 'maulid_qasidah' || stylePreset === 'doa'
+      ? 0.9
+      : stylePreset === 'maulid_natsar'
+      ? 0.92
+      : 0.94;
+
   if (currentMode === 'arabic' || currentMode === 'arabic_and_translation') {
     const arabicText = cleanArabicText(item.arabic);
     if (arabicText) {
       if (!allowArabicWithoutVoice && !hasArabicVoice && item.latin) {
         usedLatinFallback = true;
         splitIntoSpeechChunks(cleanLatinText(item.latin), 'id', maxLen).forEach((text) => {
-          chunks.push({ text, lang: 'id', contentType: 'latin', rateMultiplier: 1.0 });
+          chunks.push({ text, lang: 'id', contentType: 'latin', rateMultiplier: 1.0, stylePreset });
         });
       } else {
         splitIntoSpeechChunks(arabicText, 'ar', maxLen).forEach((text) => {
-          chunks.push({ text, lang: 'ar', contentType: 'arabic', rateMultiplier: 0.94 });
+          chunks.push({
+            text,
+            lang: 'ar',
+            contentType: 'arabic',
+            rateMultiplier: arabicRate,
+            stylePreset,
+          });
         });
       }
     }
@@ -278,7 +302,7 @@ function buildChunksForItem(
     const latinText = cleanLatinText(item.latin);
     if (latinText) {
       splitIntoSpeechChunks(latinText, 'id', maxLen).forEach((text) => {
-        chunks.push({ text, lang: 'id', contentType: 'latin', rateMultiplier: 1.0 });
+        chunks.push({ text, lang: 'id', contentType: 'latin', rateMultiplier: 1.0, stylePreset });
       });
     }
   }
@@ -287,7 +311,13 @@ function buildChunksForItem(
     const transText = cleanTranslationText(item.translation);
     if (transText) {
       splitIntoSpeechChunks(transText, 'id', maxLen).forEach((text) => {
-        chunks.push({ text, lang: 'id', contentType: 'translation', rateMultiplier: 1.0 });
+        chunks.push({
+          text,
+          lang: 'id',
+          contentType: 'translation',
+          rateMultiplier: 1.0,
+          stylePreset,
+        });
       });
     }
   }
@@ -295,15 +325,27 @@ function buildChunksForItem(
   if (chunks.length === 0) {
     if (item.arabic && (allowArabicWithoutVoice || hasArabicVoice || !item.latin)) {
       splitIntoSpeechChunks(cleanArabicText(item.arabic), 'ar', maxLen).forEach((text) => {
-        chunks.push({ text, lang: 'ar', contentType: 'arabic', rateMultiplier: 0.94 });
+        chunks.push({
+          text,
+          lang: 'ar',
+          contentType: 'arabic',
+          rateMultiplier: arabicRate,
+          stylePreset,
+        });
       });
     } else if (item.latin) {
       splitIntoSpeechChunks(cleanLatinText(item.latin), 'id', maxLen).forEach((text) => {
-        chunks.push({ text, lang: 'id', contentType: 'latin', rateMultiplier: 1.0 });
+        chunks.push({ text, lang: 'id', contentType: 'latin', rateMultiplier: 1.0, stylePreset });
       });
     } else if (item.translation) {
       splitIntoSpeechChunks(cleanTranslationText(item.translation), 'id', maxLen).forEach((text) => {
-        chunks.push({ text, lang: 'id', contentType: 'translation', rateMultiplier: 1.0 });
+        chunks.push({
+          text,
+          lang: 'id',
+          contentType: 'translation',
+          rateMultiplier: 1.0,
+          stylePreset,
+        });
       });
     }
   }
@@ -385,6 +427,7 @@ export const TextToSpeechProvider: React.FC<{ children: React.ReactNode }> = ({ 
   const audioCacheRef = useRef<Map<string, string>>(new Map());
   const inFlightRef = useRef<Map<string, Promise<string>>>(new Map());
   const prefetchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const hdCooldownUntilRef = useRef<number>(0);
 
   useEffect(() => {
     activeRateRef.current = rate;
@@ -547,7 +590,8 @@ export const TextToSpeechProvider: React.FC<{ children: React.ReactNode }> = ({ 
   }, []);
 
   const makeCacheKey = useCallback((chunk: QueuedSpeechChunk, voice: TtsVoicePersona) => {
-    return `${voice}|${chunk.lang}|${chunk.contentType}|${chunk.text}`;
+    const preset = chunk.stylePreset || 'default';
+    return `${voice}|${chunk.lang}|${chunk.contentType}|${preset}|${chunk.text}`;
   }, []);
 
   const fetchHdChunkUrl = useCallback(
@@ -577,11 +621,18 @@ export const TextToSpeechProvider: React.FC<{ children: React.ReactNode }> = ({ 
               lang: chunk.lang,
               voice,
               contentType: chunk.contentType,
+              stylePreset: chunk.stylePreset || 'default',
             }),
             signal: controller.signal,
           });
 
           if (!response.ok) {
+            if (response.status === 429) {
+              hdCooldownUntilRef.current = Date.now() + 5 * 60 * 1000;
+              const quotaErr = new Error('QUOTA_EXCEEDED');
+              quotaErr.name = 'QuotaExceededError';
+              throw quotaErr;
+            }
             throw new Error(`HTTP ${response.status}`);
           }
 
@@ -872,27 +923,29 @@ export const TextToSpeechProvider: React.FC<{ children: React.ReactNode }> = ({ 
         setIsPaused(false);
         setIsUsingFallback(false);
 
-        // Prefetch next chunk smoothly while current chunk plays
+        // Do not eagerly prefetch next chunk to preserve daily HD TTS quota
         if (prefetchTimerRef.current) {
           clearTimeout(prefetchTimerRef.current);
-        }
-        if (chunkIndex + 1 < queue.length) {
-          const nextChunk = queue[chunkIndex + 1];
-          prefetchTimerRef.current = setTimeout(() => {
-            if (token === playTokenRef.current && !isPausedRef.current) {
-              void fetchHdChunkUrl(nextChunk, voice).catch(() => {});
-            }
-          }, 150);
+          prefetchTimerRef.current = null;
         }
       } catch (err) {
         if (token !== playTokenRef.current || isPausedRef.current) return;
-        console.warn('HD TTS unavailable, falling back to device speech:', err);
+        const isQuotaExceeded =
+          err instanceof Error &&
+          (err.name === 'QuotaExceededError' || err.message === 'QUOTA_EXCEEDED');
+
+        if (!isQuotaExceeded) {
+          console.warn('HD TTS unavailable, falling back to device speech:', err);
+        }
+
         const track = currentTrackRef.current;
         if (track) {
           fallbackToDevicePlayback(
             track,
             activeModeRef.current,
-            'Suara pria HD sedang offline/terkendala. Beralih otomatis ke suara perangkat.'
+            isQuotaExceeded
+              ? 'Kuota harian Suara Pria HD sedang penuh (batas Free Tier). Beralih otomatis ke suara perangkat.'
+              : 'Suara pria HD sedang offline/terkendala. Beralih otomatis ke suara perangkat.'
           );
         }
       }
@@ -937,9 +990,21 @@ export const TextToSpeechProvider: React.FC<{ children: React.ReactNode }> = ({ 
       currentActiveEngineRef.current = desiredEngine;
 
       if (desiredEngine === 'hd' && typeof Audio !== 'undefined') {
+        if (overrideEngine !== 'hd' && Date.now() < hdCooldownUntilRef.current) {
+          fallbackToDevicePlayback(
+            item,
+            currentMode,
+            'Kuota harian Suara Pria HD sedang penuh (batas Free Tier). Beralih otomatis ke suara perangkat.'
+          );
+          return;
+        }
+        if (overrideEngine === 'hd') {
+          hdCooldownUntilRef.current = 0;
+        }
         setFallbackNotice(null);
         setIsUsingFallback(false);
-        const { chunks } = buildChunksForItem(item, currentMode, 420, true, true);
+        // Use up to 1100 chars per request (server limit 1200) to minimize daily TTS API calls
+        const { chunks } = buildChunksForItem(item, currentMode, 1100, true, true);
         if (chunks.length === 0) {
           setIsPlaying(false);
           setIsLoadingAudio(false);

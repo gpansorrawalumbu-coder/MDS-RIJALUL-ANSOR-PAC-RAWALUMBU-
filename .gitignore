@@ -10,3 +10,4 @@ coverage/
 local.properties
 release-apk/
 android/app/src/main/assets/public/
+.aistudio/

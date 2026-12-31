@@ -26,6 +26,15 @@ type AllowedLang = (typeof ALLOWED_LANGS)[number];
 const ALLOWED_CONTENT_TYPES = ['arabic', 'latin', 'translation'] as const;
 type AllowedContentType = (typeof ALLOWED_CONTENT_TYPES)[number];
 
+const ALLOWED_STYLE_PRESETS = [
+  'default',
+  'maulid_natsar',
+  'maulid_qasidah',
+  'mahallul_qiyam',
+  'doa',
+] as const;
+type AllowedStylePreset = (typeof ALLOWED_STYLE_PRESETS)[number];
+
 const MAX_TEXT_LENGTH = 1200;
 const MAX_BODY_BYTES = 64 * 1024;
 const MAX_CACHE_ENTRIES = 60;
@@ -72,12 +81,34 @@ function setInCache(key: string, buffer: Buffer): void {
   totalCacheBytes += size;
 }
 
-function buildSpeechStyle(lang: AllowedLang, contentType: AllowedContentType): string {
+function buildSpeechStyle(
+  lang: AllowedLang,
+  contentType: AllowedContentType,
+  stylePreset: AllowedStylePreset
+): string {
   if (lang === 'ar' || contentType === 'arabic') {
+    if (stylePreset === 'mahallul_qiyam') {
+      return 'Warm, deeply reverent, melodious Indonesian male munsyid with a rich, soulful baritone voice. Recite this Mahallul Qiyam praising the Prophet Muhammad with uplifting, graceful, soaring melodic cadence inspired by traditional Javanese-NU majelis maulid chanting (syahdu, merdu, penuh mahabbah), crisp makharijul huruf, accurate harakat, and smooth unhurried rhythm. Speak only the provided text without adding introductions.';
+    }
+    if (stylePreset === 'maulid_qasidah') {
+      return 'Warm, soothing, melodious Indonesian male munsyid with a gentle resonant baritone voice. Recite this classical Arabic sholawat and qasidah with lyrical, poetic, gently chanted rhythmic flow (berirama merdu seperti lantunan qasidah majelis shalawat), clear makharijul huruf, accurate harakat, and heartfelt warmth. Speak only the provided text without adding introductions.';
+    }
+    if (stylePreset === 'maulid_natsar') {
+      return 'Warm, calm, deeply soulful Indonesian male maulid reciter (qari majelis) with a dignified baritone voice. Read this classical Arabic Maulid narrative prose with gentle, flowing melodic rising-and-falling intonation characteristic of traditional pesantren Maulid Al-Barzanji and Ad-Dibai recitation (syahdu, berirama lembut, tartil), crisp makharijul huruf, accurate harakat, and reverent pauses between clauses. Speak only the provided text without adding introductions.';
+    }
+    if (stylePreset === 'doa') {
+      return 'Soft, humble, deeply moving Indonesian male reciter with a gentle, warm baritone voice. Recite this Arabic closing prayer with heartfelt tadharru (khusyuk, lembut, merdu), unhurried calm pacing, crisp makharijul huruf, accurate harakat, and peaceful pauses. Speak only the provided text without adding introductions.';
+    }
     return 'Warm, calm, soothing Indonesian male reciter with a gentle, dignified baritone voice. Read this classical Arabic prayer and salawat fluently with crisp makharijul huruf, accurate harakat, smooth unhurried tartil pacing, and deeply comfortable warmth to listen to. Speak only the provided text without adding introductions.';
   }
   if (contentType === 'latin') {
+    if (stylePreset === 'maulid_qasidah' || stylePreset === 'mahallul_qiyam') {
+      return 'Warm, melodious Indonesian male narrator with a pleasant baritone voice. Recite this Arabic sholawat and maulid transliteration with gentle, poetic, rhythmic cadence and accurate Arabic pronunciation in natural Indonesian style, deeply soothing and heartfelt. Speak only the provided text without adding introductions.';
+    }
     return 'Warm, calm, soothing Indonesian male narrator with a pleasant baritone voice. Read this Arabic prayer transliteration smoothly in natural Indonesian style with fluent, accurate Arabic pronunciation and unhurried, peaceful pacing. Speak only the provided text without adding introductions.';
+  }
+  if (stylePreset === 'doa') {
+    return 'Soft, humble, heartfelt Indonesian male narrator speaking polite Bahasa Indonesia with a gentle, calm, reflective baritone tone and fluent Arabic pronunciation for Islamic terms. Speak only the provided text without adding introductions.';
   }
   return 'Warm, calm, pleasant Indonesian male narrator speaking natural, polite Bahasa Indonesia with a gentle, steady, comfortable baritone tone and fluent Arabic pronunciation for Islamic terms and names. Speak only the provided text without adding introductions.';
 }
@@ -101,6 +132,13 @@ function normalizeContentType(raw: unknown, lang: AllowedLang): AllowedContentTy
     return raw as AllowedContentType;
   }
   return lang === 'ar' ? 'arabic' : 'translation';
+}
+
+function normalizeStylePreset(raw: unknown): AllowedStylePreset {
+  if (typeof raw === 'string' && (ALLOWED_STYLE_PRESETS as readonly string[]).includes(raw)) {
+    return raw as AllowedStylePreset;
+  }
+  return 'default';
 }
 
 function sendJson(res: ServerResponse, statusCode: number, payload: Record<string, unknown>): void {
@@ -185,12 +223,13 @@ export default async function handler(req: VercelRequest, res: ServerResponse): 
   const lang = normalizeLang(body.lang);
   const voice = normalizeVoice(body.voice);
   const contentType = normalizeContentType(body.contentType, lang);
-  const style = buildSpeechStyle(lang, contentType);
+  const stylePreset = normalizeStylePreset(body.stylePreset);
+  const style = buildSpeechStyle(lang, contentType, stylePreset);
   const languageTag = lang === 'ar' ? 'ar-SA' : 'id-ID';
 
   const cacheKey = crypto
     .createHash('sha256')
-    .update(`${voice}|${languageTag}|${contentType}|${text}`)
+    .update(`${voice}|${languageTag}|${contentType}|${stylePreset}|${text}`)
     .digest('hex');
 
   const cached = getFromCache(cacheKey);
@@ -248,6 +287,21 @@ export default async function handler(req: VercelRequest, res: ServerResponse): 
     res.end(wavBuffer);
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Terjadi kesalahan server';
+    const isRateLimit =
+      message.includes('429') ||
+      message.toLowerCase().includes('rate limit') ||
+      message.toLowerCase().includes('resource_exhausted') ||
+      message.toLowerCase().includes('quota');
+
+    if (isRateLimit) {
+      console.warn('[Vercel TTS API Rate Limit]:', message);
+      sendJson(res, 429, {
+        error: 'Kuota harian suara pria HD sedang penuh. Beralih otomatis ke suara perangkat.',
+        code: 'QUOTA_EXCEEDED',
+      });
+      return;
+    }
+
     console.error('[Vercel TTS API Error]:', message);
     sendJson(res, 502, { error: 'Tidak dapat memproses audio HD saat ini.' });
   }
